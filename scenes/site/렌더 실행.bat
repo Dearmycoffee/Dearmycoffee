@@ -36,9 +36,9 @@ echo 사용하는 Blender: !BLENDER!
 if not exist out mkdir out
 echo 렌더 시작 >> 실행기록.txt
 echo 렌더 중이에요. 몇 분 걸릴 수 있어요...
-"!BLENDER!" -b -P style_room.py -- out corner_work-photo corner_photo-tool corner_tool-entry corner_entry-work dollhouse_NE > out\log.txt 2>&1
+"!BLENDER!" -b -P style_room.py -- out front_work front_photo front_tool front_entry dollhouse_NE > out\log.txt 2>&1
 echo 렌더 종료 (코드 !errorlevel!) >> 실행기록.txt
 findstr /c:"render device" /c:"GPU:" /c:"Error:" /c:"Traceback" out\log.txt | findstr /v /c:"strokes set empty"
 echo.
-echo 끝났어요. out 폴더에 .exr 파일 13개가 생겼는지 확인하고 Claude 에게 "렌더 끝" 이라고 말해 주세요.
+echo 끝났어요. out 폴더에 .exr 파일 15개가 생겼는지 확인하고 Claude 에게 "렌더 끝" 이라고 말해 주세요.
 pause

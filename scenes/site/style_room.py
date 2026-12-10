@@ -9,8 +9,16 @@ args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 args = [a for a in args if not a.endswith('.py')]
 OUT, SHOTS = os.path.abspath(args[0]), args[1:]
 os.makedirs(OUT, exist_ok=True)
-CAMS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cameras.json'), encoding='utf-8'))['shots']
+CAMS_GUIDE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cameras.json'), encoding='utf-8'))['shots']
 X, Y, ZH, T = 2.5, 2.1, 2.7, 0.10
+H_CAM, BACK = 1.45, 0.45
+CAMS = dict(CAMS_GUIDE)
+CAMS.update({
+ 'front_work':  dict(location=[0, -Y + BACK, H_CAM], rotation_euler=[math.pi / 2, 0, 0], type='PERSP', lens_mm=22, shift_y=-0.07, hidden=['Lamp_Cord', 'Lamp_Shade', 'Lamp_Glow']),
+ 'front_photo': dict(location=[-X + BACK, 0, H_CAM], rotation_euler=[math.pi / 2, 0, -math.pi / 2], type='PERSP', lens_mm=28, shift_y=-0.07, hidden=['Lamp_Cord', 'Lamp_Shade', 'Lamp_Glow']),
+ 'front_tool':  dict(location=[0, Y - BACK, H_CAM], rotation_euler=[math.pi / 2, 0, math.pi], type='PERSP', lens_mm=22, shift_y=-0.07, hidden=['Lamp_Cord', 'Lamp_Shade', 'Lamp_Glow']),
+ 'front_entry': dict(location=[X - BACK, 0, H_CAM], rotation_euler=[math.pi / 2, 0, math.pi / 2], type='PERSP', lens_mm=28, shift_y=-0.07, hidden=['Lamp_Cord', 'Lamp_Shade', 'Lamp_Glow']),
+})
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 
@@ -95,24 +103,24 @@ box('Bench_Top', (3.2, 0.62, 0.07), (0, by, 0.745), BENCH)
 box('Bench_Apron', (3.1, 0.02, 0.52), (0, by - 0.24, 0.45), APRON)
 for i, x in enumerate((-1.48, 1.48)):
     box(f'Bench_Leg{i}', (0.07, 0.07, 0.71), (x, by - 0.24, 0.355), BENCH)
-box('Rug', (1.1, 0.75, 0.012), (-1.45, Y - 1.1, 0.006), RUG)
-cx, cy = -1.55, Y - 0.95
+box('Rug', (0.9, 0.7, 0.012), (-2.0, Y - 0.75, 0.006), RUG)
+cx, cy = -2.05, Y - 0.62
 box('Chair_Seat', (0.46, 0.44, 0.05), (cx, cy, 0.45), SEAT)
 box('Chair_Back', (0.46, 0.04, 0.34), (cx, cy - 0.22, 0.70), SEAT, rot=(math.radians(-8), 0, 0))
-for n_ in [o.name for o in bpy.data.objects if o.name.startswith('Chair_')]: bpy.data.objects[n_].rotation_euler.z += math.radians(25)
 for i, (dx, dy) in enumerate([(-0.2, -0.19), (0.2, -0.19), (-0.2, 0.19), (0.2, 0.19)]):
     box(f'Chair_Leg{i}', (0.04, 0.04, 0.43), (cx + dx, cy + dy, 0.215), BENCH)
-box('Plate', (0.40, 0.03, 0.13), (1.75, Y - 0.015, 2.12), SHELF)
 
 # ---------- 동: 사진벽 (선반 위 클립보드 2×2) ----------
 ex = X - 0.02
-box('Ledge', (0.14, 2.0, 0.04), (X - 0.07, 0.0, 0.98), SHELF)
+PHOTO = mat('photo', '#9C8670'); PAPERW = mat('paperw', '#FBF7EE')
+box('Ledge', (0.14, 2.0, 0.04), (X - 0.07, 0.0, 0.80), SHELF)
 for r in range(2):
     for c in range(2):
-        zc, yc = 1.62 - r * 0.58, -0.45 + c * 0.9
+        zc, yc = 1.72 - r * 0.62, -0.45 + c * 0.9
         box(f'Board_{r}{c}', (0.02, 0.78, 0.52), (ex - 0.01, yc, zc), BOARD)
         for j, dy in enumerate((-0.19, 0.19)):
-            box(f'Paper_{r}{c}{j}', (0.006, 0.32, 0.42), (ex - 0.025, yc + dy, zc - 0.02), PAPER)
+            box(f'Paper_{r}{c}{j}', (0.006, 0.32, 0.42), (ex - 0.025, yc + dy, zc - 0.02), PAPERW)
+            box(f'Photo_{r}{c}{j}', (0.004, 0.26, 0.20), (ex - 0.03, yc + dy, zc + 0.04), PHOTO)
             box(f'Clip_{r}{c}{j}', (0.03, 0.06, 0.045), (ex - 0.035, yc + dy, zc + 0.20), CLIP)
 
 # ---------- 남: 도구벽 (선반의 빈 액자·책, 문 여섯 짝 수납장) ----------
@@ -139,7 +147,6 @@ box('Note', (0.004, 0.20, 0.24), (dx_ + 0.03, 0.15, 1.40), NOTE, rot=(math.radia
 box('NotePin', (0.01, 0.025, 0.03), (dx_ + 0.035, 0.15, 1.52), METAL)
 box('Switch', (0.02, 0.09, 0.14), (-X + 0.01, 1.05, 1.25), SW)
 box('Switch_Lever', (0.025, 0.02, 0.04), (-X + 0.03, 1.05, 1.27), CLIP)
-box('Wall_Shelf', (0.14, 0.55, 0.035), (-X + 0.07, -1.25, 1.70), SHELF)
 
 
 # ================= 물건 (웹에서 누르는 것) =================
@@ -151,7 +158,7 @@ def tag(key, objs, idx):
 def by_prefix(*pre): return [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith(pre)]
 import random; rnd = random.Random(7)
 Zb = 0.78; byy = Y - 0.34
-TEA = mat('tea', '#EADBB4'); LEAF = mat('leaf', '#4A3423'); TAGM = mat('tagm', '#196271'); STR = mat('string', '#F4ECDA')
+TEA = mat('tea', '#EADBB4'); LEAF = mat('leaf', '#9A7A55'); TAGM = mat('tagm', '#196271'); STR = mat('string', '#F4ECDA')
 KRAFT = mat('kraft', '#BC8A66'); KRAFT_D = mat('kraft_d', '#9E6C4E'); GBEAN = mat('gbean', '#A9AE86'); RBEAN = mat('rbean', '#5A321C')
 BODY = mat('rbody', '#F1EBDF'); RING = mat('rring', '#BDB5A8'); DIAL = mat('rdial', '#2A211D')
 def flat(name, pts, t, loc, m, rot=(math.pi / 2, 0, 0)):
@@ -176,17 +183,17 @@ def grow(key, pivot, f=1.4):
         o = bpy.data.objects[n]; mw = o.matrix_world.copy()
         o.matrix_world = Matrix.Translation(pivot) @ Matrix.Scale(f, 4) @ Matrix.Translation(-Vector(pivot)) @ mw
 def jazz_bench():
-    # 홍차 티백: 비치는 종이 속 찻잎, 끈과 청록 꼬리표
-    x = -0.9; bw, bh = 0.26, 0.34; hw = bw / 2
-    flat('Tea_Bag', [(-hw, 0), (hw, 0), (hw, bh * .74), (hw * .5, bh * .9), (-hw * .5, bh * .9), (-hw, bh * .74)], 0.03, (x, byy, Zb), TEA)
-    for k in range(26):
-        a = rnd.uniform(0, 3.14); s_ = rnd.uniform(.008, .014)
-        pts = [(math.cos(a) * s_ * 1.9 * math.cos(t) - math.sin(a) * s_ * .55 * math.sin(t), math.sin(a) * s_ * 1.9 * math.cos(t) + math.cos(a) * s_ * .55 * math.sin(t)) for t in [i * math.pi / 5 for i in range(10)]]
-        flat(f'Tea_Leaf{k}', pts, .002, (x + rnd.uniform(-hw * .8, hw * .8), byy - 0.017, Zb + rnd.uniform(.03, bh * .5)), LEAF)
-    box('Tea_Staple', (.03, .035, .01), (x, byy, Zb + bh * .97), RING)
-    box('Tea_Tag', (.10, .006, .10), (x + hw + .07, byy - .03, Zb + bh * .55), PAPER)
-    box('Tea_TagBand', (.10, .008, .025), (x + hw + .07, byy - .034, Zb + bh * .55 + .035), TAGM)
-    box('Tea_String', (.004, .004, .16), (x + hw * .55, byy - .02, Zb + bh * .86), STR, rot=(0, math.radians(-50), 0))
+    # 홍차 티백: 반듯한 종이 봉투, 접힌 윗단과 스테이플, 비치는 작은 찻잎, 끈 끝의 청록 꼬리표
+    x = -0.9; bw, bh, bt = 0.22, 0.28, 0.025
+    box('Tea_Bag', (bw, bt, bh), (x, byy, Zb + bh / 2), TEA)
+    box('Tea_Fold', (bw, bt + 0.004, 0.045), (x, byy, Zb + bh - 0.0225), mat('tea_d', '#D6C39A'))
+    box('Tea_Staple', (0.035, bt + 0.01, 0.008), (x, byy, Zb + bh - 0.02), RING)
+    for k in range(34):
+        a_ = rnd.uniform(0, 3.14); s_ = rnd.uniform(.0025, .0045)
+        pts = [(math.cos(a_) * s_ * 2.2 * math.cos(t) - math.sin(a_) * s_ * .5 * math.sin(t), math.sin(a_) * s_ * 2.2 * math.cos(t) + math.cos(a_) * s_ * .5 * math.sin(t)) for t in [i * math.pi / 5 for i in range(10)]]
+        flat(f'Tea_Leaf{k}', pts, .0015, (x + rnd.uniform(-bw * .4, bw * .4), byy - bt / 2 - .002, Zb + rnd.uniform(.02, bh * .55)), LEAF)
+    box('Tea_Tag', (0.08, 0.006, 0.08), (x + 0.16, byy - 0.02, Zb + 0.04), PAPER)
+    box('Tea_TagBand', (0.08, 0.008, 0.02), (x + 0.16, byy - 0.024, Zb + 0.068), TAGM)
     tag('tea', by_prefix('Tea_'), 1); grow('tea', (-0.9, byy, Zb))
     # 생두봉투: 열린 입구 위 생두 더미, 흰 라벨
     x = 0.0; pw, pd, ph = .30, .18, .32
@@ -217,8 +224,6 @@ def jazz_bench():
             o.data.materials.append({'tube': TUBE, 'dial': DIAL, 'ring': RING, 'body': BODY}[role])
             if role == 'tube': o.visible_camera = True; o.hide_render = False; o['tube'] = 1
             o.matrix_world = Matrix.Translation((x, byy, Zb)) @ Matrix.Scale(k, 4) @ o.matrix_world
-            if len(o.data.vertices) > 40000:
-                dm = o.modifiers.new('dec', 'DECIMATE'); dm.ratio = 30000 / len(o.data.vertices)
             for p in o.data.polygons: p.use_smooth = True
             o.name = 'Roaster_' + o.name; objs.append(o)
         for i, tx in enumerate((-.22, 0, .22)):
@@ -256,7 +261,7 @@ def ux_bench():
 def room_items():
     for r in range(2):
         for c in range(2):
-            tag(f'photo_{r * 2 + c + 1}', [bpy.data.objects[n] for n in (f'Board_{r}{c}', f'Paper_{r}{c}0', f'Paper_{r}{c}1', f'Clip_{r}{c}0', f'Clip_{r}{c}1')], 7 + r * 2 + c)
+            tag(f'photo_{r * 2 + c + 1}', [bpy.data.objects[n] for n in (f'Board_{r}{c}', f'Paper_{r}{c}0', f'Paper_{r}{c}1', f'Photo_{r}{c}0', f'Photo_{r}{c}1', f'Clip_{r}{c}0', f'Clip_{r}{c}1')], 7 + r * 2 + c)
     for i in range(3): tag(f'cert_{i + 1}', by_prefix(f'Frame{i}_', f'FrameBack{i}'), 11 + i)
     for i in range(6): tag(f'tool_{i + 1}', [bpy.data.objects[f'CabDoor{i}']], 14 + i)
     tag('skill_log', by_prefix('Book'), 20)
@@ -344,11 +349,12 @@ JAZZ_BENCH = {'tea', 'beanbag', 'roaster'}; UX_BENCH = {'ux_proto', 'ux_mobility
 ALL_ITEM = {n for v in ITEMS.values() for n in v['objects']}
 def item_objs(keys): return {n for k in keys for n in ITEMS[k]['objects']}
 VARIANTS = {'base': set(), 'jazz': set(ITEMS) - UX_BENCH, 'ux': set(ITEMS) - JAZZ_BENCH}
-BENCH_SHOTS = {'corner_work-photo', 'corner_entry-work', 'dollhouse_NE'}
+BENCH_SHOTS = {'corner_work-photo', 'corner_entry-work', 'dollhouse_NE', 'front_work', 'front_photo', 'front_entry', 'front_tool'}
 for name in SHOTS:
     s_ = CAMS[name]
     cam.location = s_['location']; cam.rotation_euler = s_['rotation_euler']
     cd.type = s_['type']; cd.sensor_width = 36
+    cd.shift_y = s_.get('shift_y', 0.0)
     if s_['type'] == 'PERSP': cd.lens = s_['lens_mm']
     else: cd.ortho_scale = s_['ortho_scale']
     for var, keys in VARIANTS.items():

@@ -3,27 +3,27 @@
  "walls": [
   {
    "id": "work",
-   "view": "corner_work-photo",
+   "view": "front_work",
    "name": "작업벽",
-   "focus": 520
+   "focus": 768
   },
   {
    "id": "photo",
-   "view": "corner_photo-tool",
+   "view": "front_photo",
    "name": "사진벽",
-   "focus": 560
+   "focus": 768
   },
   {
    "id": "tool",
-   "view": "corner_tool-entry",
+   "view": "front_tool",
    "name": "도구벽",
-   "focus": 560
+   "focus": 768
   },
   {
    "id": "entry",
-   "view": "corner_entry-work",
+   "view": "front_entry",
    "name": "입구",
-   "focus": 700
+   "focus": 768
   }
  ],
  "items": {

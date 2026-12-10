@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from style_lib import stylize
 SRC, DST = sys.argv[1], sys.argv[2]   # 렌더 결과(out) 폴더, 사이트 폴더
 ITEMS = json.load(open(f'{SRC}/items.json')); NAME = {v: k for k, v in ITEMS.items()}
-VIEWS = ['corner_work-photo', 'corner_photo-tool', 'corner_tool-entry', 'corner_entry-work']
+VIEWS = ['front_work', 'front_photo', 'front_tool', 'front_entry']
 def webp(arr, path, q=84): Image.fromarray(arr).save(path, 'WEBP', quality=q, method=4)
 man = {'size': [1536, 1024], 'views': {}}
 for mode in ('jazz', 'ux'):
@@ -32,5 +32,5 @@ for mode in ('jazz', 'ux'):
             items[key] = {'box': [int(x0), int(y0), int(x1 - x0), int(y1 - y0)], 'poly': polys}
         man['views'].setdefault(mode, {})[v] = items
         print(mode, v, list(items))
-    ov, _ = stylize(f'{SRC}/dollhouse_NE__{mode}.exr', mode); webp(ov, f'{od}/overview.webp')
+
 json.dump(man, open(f'{DST}/data/layers.json', 'w'), separators=(',', ':'))

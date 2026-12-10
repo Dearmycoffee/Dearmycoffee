@@ -38,7 +38,7 @@ def stylize(src, mode='jazz'):
     empty = (col.sum(2) < 1e-5) & (emit.sum(2) < 1e-5)
     # 2) 선형 → sRGB
     img = np.where(img <= 0.0031308, img * 12.92, 1.055 * np.power(np.clip(img, 0, None), 1 / 2.4) - 0.055)
-    glow = cv2.GaussianBlur(emit, (0, 0), 6) * 0.8 + emit
+    glow = (cv2.GaussianBlur(emit, (0, 0), 6) * 0.5 + emit) * 0.6
     img = np.clip(img + glow + (BEAM * 1.0 if BEAM is not None else 0), 0, 1)
     img[empty] = np.array([0.945, 0.925, 0.885], np.float32)
     # 3) 빗금: 원뿔 안인데 물건에 가려 빛이 안 닿는 곳(드리운 그림자)에만
