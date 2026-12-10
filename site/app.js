@@ -67,9 +67,9 @@ function hot(h,on){
 function tipData(m,wall,key,info){
  if(info.case){const c=Note.list().find(x=>x.id===info.case)||{};return{k:`사례 ${c.no||''}`,t:c.title||info.label,s:c.category,a:'눌러서 노트 펼치기'}}
  if(info.photo!=null){const p=(S.photos[m]||[])[info.photo]||{};return{k:'사진벽 · 경험',t:p.place||info.label,s:p.year||'',a:p.case?'눌러서 노트 펼치기':'눌러서 보기'}}
- if(info.card==='cert'){const c=S.certs[info.index]||{};return{k:'자격',t:c.name||info.label,s:c.year,a:'눌러서 보기'}}
+ if(info.card==='cert'){const c=S.certs[info.index]||{};return{k:'자격',t:c.name||info.label,s:c.year,a:c.case?'눌러서 노트 펼치기':'눌러서 보기'}}
  if(info.card==='tool'){const t=(S.tools[m]||[])[info.index]||{};return{k:'쓰는 툴',t:t.name||info.label,s:t.level}}
- if(info.card==='skill'){const s=S.skills[info.index]||{};return{k:'역량',t:s.name||info.label,a:'눌러서 보기'}}
+ if(info.card==='skill'){const s=S.skills[info.index]||{};return{k:'역량',t:s.name||info.label,a:s.case?'눌러서 노트 펼치기':'눌러서 보기'}}
  if(info.card==='intro')return{k:'문에 붙은 메모',t:S.intro.title||'소개',a:'눌러서 읽기'}
  if(info.action==='out')return{k:'현관문',t:'밖으로 나가기',a:'눌러서 문 열고 다시 들어오기'}
  if(info.action==='list')return{k:'문 옆 안내도',t:'프로젝트 목록',a:'눌러서 전체 보기'}
@@ -223,6 +223,8 @@ function act(h){
  if(info.action==='out'){try{sessionStorage.removeItem('sai-intro')}catch(e){}body.classList.add('is-leaving');setTimeout(()=>{location.hash='entry';location.reload()},reduce?0:600);return}
  if(info.case)return openCase(info.case,'room',h);
  if(info.photo!=null){const ph=(S.photos[m]||[])[info.photo];if(ph?.case)return openCase(ph.case,'room',h)}
+ if(info.card==='skill'&&S.skills[info.index]?.case)return openCase(S.skills[info.index].case,'room',h);
+ if(info.card==='cert'&&S.certs[info.index]?.case)return openCase(S.certs[info.index].case,'room',h);
  openCard(m,info);
 }
 function zoomTo(h){
@@ -261,9 +263,10 @@ function openCard(m,info){
  else if(info.card==='tool'){const s=(S.tools[m]||[])[info.index]||{};k='도구벽 · 툴';t=s.name||info.label;
   b=`<dl class="card-dl"><dt>이름</dt><dd>${ask(s.name,'툴 이름')}</dd><dt>쓰는 정도</dt><dd>${ask(s.level,'무엇을 만들 때 쓰는지')}</dd></dl>`}
  else if(info.card==='intro'){const s=S.intro||{};k='입구 · 소개';t=s.title||'안녕하세요';
-  b=`<p class="card-text">${ask(s.text,'소개 문장은 직접 씁니다')}</p>${s.belief?`<blockquote class="card-belief"><span>만들고 싶은 것</span>${esc(s.belief)}</blockquote>`:''}<p class="card-text"><button type="button" class="pill" data-list>프로젝트 목록 보기</button></p>`}
+  b=`<p class="card-text">${ask(s.text,'소개 문장은 직접 씁니다')}</p>${s.belief?`<blockquote class="card-belief"><span>만들고 싶은 것</span>${esc(s.belief)}</blockquote>`:''}<p class="card-text" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="pill" data-list>프로젝트 목록 보기</button>${s.more?`<button type="button" class="pill" data-more="${esc(s.more)}">커피로 만난 사람들</button>`:''}</p>`}
  $('#cardBody').innerHTML=`<p class="card-kicker">${esc(k)}</p><h2 class="card-title" id="cardTitle">${esc(t)}</h2>${b}`;
  $('#cardBody').querySelector('[data-list]')?.addEventListener('click',()=>{closeSheet($('#card'));openList()});
+ $('#cardBody').querySelector('[data-more]')?.addEventListener('click',e=>{const id=e.currentTarget.dataset.more;closeSheet($('#card'));setTimeout(()=>openCase(id,'card'),reduce?0:250)});
  openSheet($('#card'));
 }
 

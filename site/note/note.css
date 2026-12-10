@@ -73,3 +73,12 @@
 .n-det b{color:var(--note-ink);font-weight:700}
 .n-voice{margin:10px 0;padding:10px 14px;font-family:var(--note-font-hand);font-size:21px;line-height:1.35;color:var(--note-pen);border-left:3px solid var(--note-pen);transform:rotate(-.6deg)}
 .n-voice cite{display:block;font-size:15px;font-style:normal;opacity:.75;margin-top:4px}
+
+/* 갤러리 */
+.n-gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.n-gal-i{margin:0}
+.n-gal-i img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border:var(--note-photo-border);box-sizing:border-box;background:var(--note-slot-bg);cursor:zoom-in}
+.n-gal-i figcaption{font-family:var(--note-font-hand);color:var(--note-pen);font-size:16px;line-height:1.25;margin-top:4px}
+.n-gal-i.is-wide{grid-column:1/-1}
+.n-zoom{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(10,8,6,.88);cursor:zoom-out;padding:4vmin}
+.n-zoom img{max-width:100%;max-height:100%;object-fit:contain}

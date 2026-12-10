@@ -50,6 +50,9 @@ function pages(c){
    <p class="n-foot" id="note-log"></p>`,
   // 5쪽: 판단의 순간 (있을 때만)
   ...(c.decisions?.length?[`<h3 class="n-h">판단의 순간</h3><ol class="n-dec">${c.decisions.map(d=>`<li data-anim="step"><h4>${esc(d.title)}</h4><p>${esc(d.text)}</p>${d.why?`<p class="n-why"><b>왜</b> ${esc(d.why)}</p>`:''}</li>`).join('')}</ol>`]:[]),
+  // 갤러리 (있을 때만): 두 쪽에 나눠 싣는다
+  ...(c.gallery?.length?(()=>{const g=c.gallery,h=Math.ceil(g.length/2),fig=x=>`<figure class="n-gal-i"><img src="${esc(x.src)}" alt="${esc(x.alt||x.caption||'')}" loading="lazy"><figcaption>${esc(x.caption||'')}</figcaption></figure>`;
+    return [`<h3 class="n-h">${esc(c.galleryTitle||'작업 사진')}</h3><div class="n-gal">${g.slice(0,h).map(fig).join('')}</div>`,`<div class="n-gal" style="margin-top:28px">${g.slice(h).map(fig).join('')}</div>`]})():[]),
   // 6쪽: 현장 기록과 내 말 그대로 (있을 때만)
   ...(c.details?.length||c.voice?.length?[`${c.details?.length?`<h3 class="n-h">${esc(c.detailsTitle||'현장 기록')}</h3><ul class="n-det">${c.details.map(d=>`<li>${d.k?`<b>${esc(d.k)}</b>`:''}${esc(d.v)}</li>`).join('')}</ul>`:''}
    ${c.voice?.length?`<h3 class="n-h" style="margin-top:22px">내 말 그대로</h3>${c.voice.map(v=>`<blockquote class="n-voice" data-anim="memo">“${esc(v.q)}”${v.when?`<cite>${esc(v.when)}</cite>`:''}</blockquote>`).join('')}`:''}`]:[]),
@@ -83,6 +86,7 @@ function turn(dir){
  book.classList.add('is-turning');
  setTimeout(()=>{spread=to;show();book.classList.remove('is-turning');emit('turn',{id:cur.id,spread,dir})},ms('--note-turn-ms')/2);
 }
+root.addEventListener('click',e=>{const im=e.target.closest('.n-gal-i img, .slot img');if(!im)return;const z=document.createElement('div');z.className='n-zoom';z.innerHTML=`<img src="${im.src}" alt="">`;z.addEventListener('click',ev=>{ev.stopPropagation();z.remove()});document.body.appendChild(z)});
 root.querySelectorAll('[data-turn]').forEach(b=>b.addEventListener('click',()=>turn(+b.dataset.turn)));
 addEventListener('keydown',e=>{if(!root.classList.contains('is-open'))return;
  if(e.key==='ArrowRight'){e.stopImmediatePropagation();turn(1)}
