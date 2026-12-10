@@ -36,12 +36,18 @@ function layerSet(m,wall){
  const view=walls.find(w=>w.id===wall).view, items=L.views[m]?.[view]||{};
  const keys=Object.keys(items);
  const img=k=>{const it=items[k],[x,y,w,h]=it.box,src=`assets/room/${m}/${view}_${k}.webp`;
-  return `<img class="layer" data-key="${k}" src="${src}" alt="" width="${w}" height="${h}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" decoding="async">`};
+  return `<img class="layer${items[k].anim?' '+items[k].anim:''}" data-key="${k}" src="${src}" alt="" width="${w}" height="${h}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" decoding="async">`};
  const hits=keys.filter(k=>!items[k].anim).map(k=>{const info=itemInfo(m,wall,k);
   return `<a class="hit" role="button" tabindex="-1" data-key="${k}" data-mode="${m}" data-wall="${wall}" aria-label="${esc(info.label)}">${items[k].poly.map(p=>`<polygon points="${p.map(q=>q.join(',')).join(' ')}"/>`).join('')}</a>`}).join('');
- return `<div class="set" data-mode="${m}"><img src="assets/room/${m}/${view}_base.webp" alt="" width="${W}" height="${H}" style="left:0;top:0;width:${W}px;height:${H}px">${keys.map(img).join('')}
+ return `<div class="set" data-mode="${m}"><img src="assets/room/${m}/${view}_base.webp" alt="" width="${W}" height="${H}" style="left:0;top:0;width:${W}px;height:${H}px">${m==='jazz'?fx(view):''}${keys.map(img).join('')}${clock(view)}
   <svg viewBox="0 0 ${W} ${H}" aria-label="${esc(walls.find(w=>w.id===wall).name)} 물건">${hits}</svg></div>`;
 }
+function fx(view){const im=n=>`<img class="fx fx-${n}" src="assets/room/jazz/${view}_${n}.webp" alt="" width="${W}" height="${H}" style="left:0;top:0;width:${W}px;height:${H}px" decoding="async">`;return im('light')+im('hatch')}
+function clock(view){const c=L.clock?.[view];if(!c)return'';const [x,y,rx,dy,R]=c,r=R||rx,pad=r*1.2;
+ /* 옆벽 시계는 비스듬히 보이므로 바늘판을 같은 각도로 눌러 붙인다 */
+ const mtx=`matrix(${rx/r},${dy/r},0,1,${x-x*rx/r},${-x*dy/r})`;
+ return `<svg class="clock" viewBox="${x-pad} ${y-pad} ${2*pad} ${2*pad}" style="left:${x-pad}px;top:${y-pad}px;width:${2*pad}px;height:${2*pad}px" aria-hidden="true"><g transform="${mtx}">
+  <line class="h" x1="${x}" y1="${y+r*.08}" x2="${x}" y2="${y-r*.45}"/><line class="m" x1="${x}" y1="${y+r*.1}" x2="${x}" y2="${y-r*.7}"/><line class="s" x1="${x}" y1="${y+r*.18}" x2="${x}" y2="${y-r*.78}"/><circle cx="${x}" cy="${y}" r="${r*.06}"/></g></svg>`}
 function hot(h,on){
  const set=h.closest('.set'),img=set.querySelector(`img.layer[data-key="${h.dataset.key}"]`);
  img&&img.classList.toggle('is-hot',on);
@@ -59,6 +65,8 @@ function tipData(m,wall,key,info){
  if(info.card==='tool'){const t=(S.tools[m]||[])[info.index]||{};return{k:'쓰는 툴',t:t.name||info.label,s:t.level}}
  if(info.card==='skill'){const s=S.skills[info.index]||{};return{k:'역량',t:s.name||info.label,a:'눌러서 보기'}}
  if(info.card==='intro')return{k:'문에 붙은 메모',t:S.intro.title||'소개',a:'눌러서 읽기'}
+ if(info.action==='out')return{k:'현관문',t:'밖으로 나가기',a:'눌러서 문 열고 다시 들어오기'}
+ if(info.action==='list')return{k:'문 옆 안내도',t:'프로젝트 목록',a:'눌러서 전체 보기'}
  if(info.action==='mode')return{k:'전등 스위치',t:mode==='jazz'?'불 끄기':'불 켜기',s:mode==='jazz'?'UX 작업으로':'커피 작업으로'}
  return{k:'',t:info.label}
 }
@@ -82,7 +90,7 @@ function go(i,quiet){
  $$('.wall').forEach((w,j)=>{const on=j===at;w.classList.toggle('is-at',on);w.inert=!on;w.setAttribute('aria-hidden',!on)});
  $$('#dots button').forEach((b,j)=>b.setAttribute('aria-current',j===at));
  $('#wallName').textContent=walls[at].name;
- refreshTabs();tip.classList.remove('is-on');plate();
+ refreshTabs();tip.classList.remove('is-on');plate();near(null);
  if(!quiet&&location.hash.slice(1)!==walls[at].id)history.replaceState(null,'','#'+walls[at].id);
 }
 const EN={work:'Project',photo:'Abroad',tool:'Tools',entry:'Hello'};
@@ -102,6 +110,34 @@ function setMode(m,first){
  $('#lampBtn').setAttribute('aria-pressed',m==='jazz');
  refreshTabs();
 }
+
+/* 빈 벽을 누르면 그 자리로 다가가고, 다시 누르거나 뒤로·Esc로 물러난다 */
+const NEAR=1.7;
+function near(e){
+ const wEl=$('.wall.is-at');if(!wEl)return;const c=wEl.querySelector('.canvas');
+ if(!e||wEl.classList.contains('is-near')){$$('.wall.is-near').forEach(w=>w.classList.remove('is-near'));body.classList.remove('is-near');return}
+ const r=c.getBoundingClientRect(),st=$('#stage').getBoundingClientRect();
+ const px=(e.clientX-r.left)/sc,py=(e.clientY-r.top)/sc;
+ const hx=st.width/sc/(2*NEAR),hy=st.height/sc/(2*NEAR);
+ const cl=(v,h,M)=>h*2>=M?M/2:Math.max(h,Math.min(M-h,v)),zx=cl(px,hx,W),zy=cl(py,hy,H);
+ const cx=(st.left+st.width/2-r.left)/sc,cy=(st.top+st.height/2-r.top)/sc;
+ c.style.setProperty('--nx',zx+'px');c.style.setProperty('--ny',zy+'px');c.style.setProperty('--cx',cx+'px');c.style.setProperty('--cy',cy+'px');
+ wEl.classList.add('is-near');body.classList.add('is-near');tip.classList.remove('is-on');
+}
+track.addEventListener('click',e=>{if(e.target.closest('.hit')||body.classList.contains('is-reading'))return;if(e.target.closest('.wall.is-at'))near(e)});
+$('#nearBack').addEventListener('click',()=>near(null));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&body.classList.contains('is-near')&&!$('.sheet.is-open')&&!$('#note').classList.contains('is-open'))near(null)});
+
+/* 시계: 지금 시각, 초침은 한 칸씩 똑딱 */
+(function tickClock(){const d=new Date(),s=d.getSeconds(),m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;
+ $$('svg.clock').forEach(c=>{const v=c.viewBox.baseVal,x=v.x+v.width/2,y=v.y+v.height/2;/* 회전은 g 안의 원래 좌표 기준 */
+  c.querySelector('.h').setAttribute('transform',`rotate(${h*30} ${x} ${y})`);c.querySelector('.m').setAttribute('transform',`rotate(${m*6} ${x} ${y})`);
+  c.querySelector('.s').setAttribute('transform',`rotate(${s*6} ${x} ${y})`)});
+ setTimeout(tickClock,1000-d.getMilliseconds())})();
+
+/* 조명 일렁임: 빛이 살짝 세지면 그림자 빗금은 옅어지고 조금 비켜 간다 (커피 모드만) */
+(()=>{if(reduce)return;let last=0;const n=t=>.5*Math.sin(t/1700)+.3*Math.sin(t/610+1.3)+.2*Math.sin(t/233+2.1);
+ (function loop(t){if(t-last>50&&mode==='jazz'){last=t;const f=Math.max(0,Math.min(1,.5+.5*n(t)));body.style.setProperty('--flick',f.toFixed(3))}requestAnimationFrame(loop)})(0)})();
 
 /* 빛 속 먼지: 펜던트 아래 원뿔 안에서만 천천히 떠다닌다 (모션 줄이기면 끔) */
 (()=>{
@@ -166,6 +202,8 @@ function act(h){
  const m=h.dataset.mode,wall=h.dataset.wall,key=h.dataset.key,info=itemInfo(m,wall,key);
  lastFocus=h;tip.classList.remove('is-on');
  if(info.action==='mode'){setMode(mode==='jazz'?'ux':'jazz');h.closest('.wall').querySelector(`.set.is-on .hit[data-key="${key}"]`)?.focus({preventScroll:true});return}
+ if(info.action==='list')return openList();
+ if(info.action==='out'){try{sessionStorage.removeItem('sai-intro')}catch(e){}body.classList.add('is-leaving');setTimeout(()=>{location.hash='entry';location.reload()},reduce?0:600);return}
  if(info.case)return openCase(info.case,'room',h);
  openCard(m,info);
 }

@@ -93,37 +93,37 @@
      "index": 2
     },
     "tool_1": {
-     "label": "툴 1",
+     "label": "Rhino 곡선자",
      "card": "tool",
      "index": 0,
      "tip": true
     },
     "tool_2": {
-     "label": "툴 2",
+     "label": "Creo 캘리퍼스",
      "card": "tool",
      "index": 1,
      "tip": true
     },
     "tool_3": {
-     "label": "툴 3",
+     "label": "Blender 와이어 큐브",
      "card": "tool",
      "index": 2,
      "tip": true
     },
     "tool_4": {
-     "label": "툴 4",
+     "label": "Figma 포스트잇",
      "card": "tool",
      "index": 3,
      "tip": true
     },
     "tool_5": {
-     "label": "툴 5",
+     "label": "3D 프린터",
      "card": "tool",
      "index": 4,
      "tip": true
     },
     "tool_6": {
-     "label": "툴 6",
+     "label": "AI 말풍선",
      "card": "tool",
      "index": 5,
      "tip": true
@@ -145,6 +145,19 @@
     "switch": {
      "label": "불 켜고 끄기",
      "action": "mode"
+    },
+    "prop_roaster": {
+     "label": "샘플 로스터",
+     "card": "skill",
+     "index": 0
+    },
+    "door": {
+     "label": "현관문",
+     "action": "out"
+    },
+    "guide": {
+     "label": "방 안내도",
+     "action": "list"
     }
    }
   }

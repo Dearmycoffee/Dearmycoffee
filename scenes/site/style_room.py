@@ -264,8 +264,58 @@ def room_items():
     for r in range(2):
         for c in range(2):
             tag(f'photo_{r * 2 + c + 1}', [bpy.data.objects[n] for n in (f'Board_{r}{c}', f'Paper_{r}{c}0', f'Paper_{r}{c}1', f'Photo_{r}{c}0', f'Photo_{r}{c}1', f'Clip_{r}{c}0', f'Clip_{r}{c}1')], 7 + r * 2 + c)
-    for i in range(3): tag(f'cert_{i + 1}', by_prefix(f'Frame{i}_', f'FrameBack{i}'), 11 + i)
-    for i in range(6): tag(f'tool_{i + 1}', [bpy.data.objects[f'CabDoor{i}']], 14 + i)
+    # 자격증: 빨간 인장과 리본, 제목 띠
+    for i, (x, w, h) in enumerate([(-1.05, 0.38, 0.30), (-0.25, 0.26, 0.36), (0.12, 0.26, 0.36)]):
+        z0 = 1.6425; tilt = (math.radians(-6), 0, 0); RED = mat('seal', '#A8322A'); GOLD = mat('gold', '#C99A3B')
+        extra = [cyl(f'Cert{i}_Seal', .035, .006, (x + w * .22, sy + .012, z0 + .085), RED, rot=(math.pi / 2 - math.radians(6), 0, 0), v=20),
+                 box(f'Cert{i}_RibA', (.018, .004, .06), (x + w * .22 - .012, sy + .014, z0 + .045), RED, rot=(math.radians(-6), math.radians(12), 0)),
+                 box(f'Cert{i}_RibB', (.018, .004, .06), (x + w * .22 + .012, sy + .014, z0 + .045), RED, rot=(math.radians(-6), math.radians(-12), 0)),
+                 box(f'Cert{i}_Title', (w * .62, .004, .022), (x, sy + .008, z0 + h * .78), GOLD, rot=tilt)]
+        for j in range(3): extra.append(box(f'Cert{i}_Line{j}', (w * (.55 - j * .1), .003, .008), (x - .01, sy + .008, z0 + h * (.6 - j * .1)), CLIP, rot=tilt))
+        tag(f'cert_{i + 1}', by_prefix(f'Frame{i}_', f'FrameBack{i}') + extra, 11 + i)
+    # 페그보드: 툴마다 상징 도구 하나씩
+    PEG = mat('pegboard', '#D9C29C'); py_ = -Y + .012
+    box('Pegboard', (2.6, .02, .5), (0, py_, 1.17), PEG)
+    for k in range(13):
+        for r in range(4): cyl(f'PegHole{k}_{r}', .008, .004, (-1.2 + k * .2, py_ + .011, .98 + r * .12), CLIP, rot=(math.pi / 2, 0, 0), v=8)
+    yy = py_ + .025; TEAL = mat('teal_tool', '#2F6E6A'); ORNG = mat('orange_tool', '#D0593E'); YEL = mat('yellow_tool', '#E2B04A')
+    T = []
+    # Rhino: 곡선자
+    pts = [(math.cos(t) * .12 * (1 + .35 * math.sin(2 * t)), math.sin(t) * .07 * (1 + .25 * math.cos(3 * t))) for t in [i * 2 * math.pi / 28 for i in range(28)]]
+    T.append([flat('Tool1_Curve', pts, .006, (-1.0, yy, 1.18), mat('curve_tool', '#C98F6A'), rot=(math.pi / 2, 0, 0)),
+              cyl('Tool1_Hole', .02, .008, (-0.97, yy + .004, 1.19), PEG, rot=(math.pi / 2, 0, 0), v=16)])
+    # Creo: 캘리퍼스
+    T.append([box('Tool2_Bar', (.03, .008, .3), (-0.6, yy, 1.17), METAL), box('Tool2_JawA', (.09, .008, .02), (-0.56, yy, 1.31), METAL),
+              box('Tool2_JawB', (.09, .008, .02), (-0.56, yy, 1.22), METAL), box('Tool2_Slide', (.045, .01, .05), (-0.6, yy + .003, 1.22), CLIP)])
+    # Blender: 와이어 큐브
+    cube = []; c0 = Vector((-0.2, yy + .08, 1.17)); e = .14
+    for a_ in range(3):
+        for u in (-1, 1):
+            for v in (-1, 1):
+                d = [0, 0, 0]; o_ = [0, 0, 0]; d[a_] = e; o_[(a_ + 1) % 3] = u * e / 2; o_[(a_ + 2) % 3] = v * e / 2
+                sz = [.008, .008, .008]; sz[a_] = e
+                cube.append(box(f'Tool3_E{a_}{u}{v}', tuple(sz), tuple(c0 + Vector(o_)), ORNG, rot=(math.radians(18), math.radians(25), 0)))
+    T.append(cube)
+    # Figma: 포스트잇 세 장과 펜
+    T.append([box('Tool4_Note0', (.1, .006, .1), (0.17, yy, 1.2), YEL), box('Tool4_Note1', (.1, .006, .1), (0.23, yy + .004, 1.15), mat('note_pink', '#E89A8A'), rot=(0, math.radians(8), 0)),
+              box('Tool4_Note2', (.1, .006, .1), (0.21, yy + .008, 1.25), mat('note_teal', '#8FC1B5'), rot=(0, math.radians(-6), 0)),
+              box('Tool4_Pen', (.016, .012, .22), (0.3, yy + .012, 1.17), CLIP, rot=(0, math.radians(-25), 0))])
+    # 3D 프린트: 작은 프린터와 출력물
+    T.append([box('Tool5_FrameL', (.02, .06, .22), (0.52, yy + .03, 1.15), CLIP), box('Tool5_FrameR', (.02, .06, .22), (0.68, yy + .03, 1.15), CLIP),
+              box('Tool5_Top', (.18, .06, .02), (0.6, yy + .03, 1.26), CLIP), box('Tool5_Bed', (.16, .06, .015), (0.6, yy + .03, 1.06), METAL),
+              box('Tool5_Head', (.05, .05, .04), (0.6, yy + .04, 1.2), ORNG), cyl('Tool5_Print', .025, .05, (0.6, yy + .04, 1.09), TEAL, v=12)])
+    # AI: 말풍선과 점 세 개
+    pts = [(math.cos(t) * .1, math.sin(t) * .065) for t in [i * 2 * math.pi / 24 for i in range(24)]]
+    T.append([flat('Tool6_Bubble', pts, .01, (1.0, yy, 1.2), PAPERW, rot=(math.pi / 2, 0, 0)), box('Tool6_Tail', (.04, .01, .04), (0.95, yy, 1.12), PAPERW, rot=(0, math.radians(45), 0))]
+             + [cyl(f'Tool6_Dot{k}', .012, .006, (0.96 + k * .04, yy + .008, 1.2), TEAL, rot=(math.pi / 2, 0, 0), v=10) for k in range(3)])
+    for o in [bpy.data.objects['Pegboard']] + by_prefix('PegHole') + [o for objs in T for o in objs]: o.location.z += .12
+    for i, objs in enumerate(T): tag(f'tool_{i + 1}', objs, 14 + i)
+    # 샘플 로스터 (로스팅 역량)
+    rx_, rz_ = -1.22, .86
+    sr = [box('SR_Base', (.26, .18, .05), (rx_, -Y + .22, rz_ + .025), CLIP), cyl('SR_Drum', .085, .2, (rx_, -Y + .22, rz_ + .14), BODY, rot=(0, math.pi / 2, 0)),
+          cyl('SR_Face', .06, .01, (rx_ - .105, -Y + .22, rz_ + .14), DIAL, rot=(0, math.pi / 2, 0)), cyl('SR_Hopper', .04, .08, (rx_ + .03, -Y + .22, rz_ + .26), RING),
+          box('SR_Handle', (.012, .012, .1), (rx_ - .13, -Y + .17, rz_ + .1), mat('red', '#711D15'))]
+    tag('prop_roaster', sr, 24); grow('prop_roaster', (rx_, -Y + .22, rz_), 1.15)
     tag('skill_log', by_prefix('Book'), 20)
     cups = []
     for j, dx in enumerate((-.12, .12)):
@@ -274,6 +324,13 @@ def room_items():
     tag('prop_cupping', cups, 21)
     tag('intro', [bpy.data.objects['Note'], bpy.data.objects['NotePin']], 22)
     tag('switch', [bpy.data.objects['Switch'], bpy.data.objects['Switch_Lever']], 23)
+    tag('door', [bpy.data.objects['Door'], bpy.data.objects['Knob']], 25)
+    mx_, my_, mz_ = -X + .02, 1.62, 1.48
+    gm = [box('Guide_Frame', (.02, .42, .32), (mx_, my_, mz_), FRAME), box('Guide_Paper', (.004, .36, .26), (mx_ + .013, my_, mz_), PAPER)]
+    for k, (oy, oz, wy_, hz_, c_) in enumerate([(-.12, .07, .1, .07, '#C98F6A'), (.04, .07, .18, .07, '#2F6E6A'), (-.06, -.06, .22, .06, '#D9A441'), (.12, -.06, .06, .06, '#8C6E4F')]):
+        gm.append(box(f'Guide_Room{k}', (.003, wy_, hz_), (mx_ + .016, my_ + oy, mz_ + oz), mat(f'guide{k}', c_)))
+    gm.append(cyl('Guide_Here', .015, .004, (mx_ + .019, my_ + .14, mz_ - .1), mat('seal', '#A8322A'), rot=(0, math.pi / 2, 0), v=12))
+    tag('guide', gm, 26)
 
 jazz_bench(); ux_bench(); room_items()
 
@@ -315,9 +372,9 @@ plant('ShelfPlant', 0.85, Y - .11, 1.64, h=.35, r=.07)
 # 동(사진벽): 구석의 큰 화분
 plant('CornerPlant', X - .35, Y - .4, 0, h=1.25, r=.2)
 # 남(도구벽): 수납장 위 작은 화분, 벽시계
-plant('CabPlant', -1.2, -Y + .22, .86, h=.4, r=.08)
+plant('CabPlant', 1.38, -Y + .22, .86, h=.4, r=.08)
 cyl('Clock', .16, .03, (1.75, -Y + .02, 2.05), MUG, rot=(math.pi / 2, 0, 0)); cyl('ClockRim', .17, .02, (1.75, -Y + .012, 2.05), LID, rot=(math.pi / 2, 0, 0))
-box('ClockH', (.012, .004, .09), (1.75, -Y + .04, 2.08), CLIP); box('ClockM', (.11, .004, .01), (1.79, -Y + .04, 2.05), CLIP)
+cyl('ClockPin', .012, .01, (1.75, -Y + .04, 2.05), CLIP, rot=(math.pi / 2, 0, 0), v=10)
 # 서(입구): 앞치마 걸이, 문 앞 매트, 바우하우스 포스터
 box('HookRail', (.04, .7, .05), (-X + .02, -1.25, 1.75), SHELF)
 for i_, hy in enumerate((-1.45, -1.25, -1.05)): cyl(f'Peg{i_}', .012, .06, (-X + .06, hy, 1.73), METAL, rot=(0, math.pi / 2, 0))
@@ -355,6 +412,7 @@ for side, cy_ in ((-1, wy - ww / 2 - .14), (1, wy + ww / 2 + .14)):
     pts = [(-.13 + .26 * t / 16, .018 * math.sin(t * 1.4)) for t in range(17)] + [(.13 - .26 * t / 16, .018 * math.sin((16 - t) * 1.4) + .02) for t in range(17)]
     o = flat(f'Curtain_{side}', pts, wh + .32, (X - .07, cy_, wz - .07), CURT, rot=(0, 0, math.pi / 2))
 plant('SillPlant', X - .08, wy - .2, wz - wh / 2 - .03, h=.28, r=.055)
+tag('curtain_l', [bpy.data.objects['Curtain_-1']], 30); tag('curtain_r', [bpy.data.objects['Curtain_1']], 31)
 # ---- 줄 전구 (작업벽 위) ----
 BULB = emissive('bulb', [(0.0, '#FFD89A'), (1.0, '#FFF2D6')]); BULB.node_tree.nodes['Emission'].inputs['Strength'].default_value = 3.0
 WIRE = CLIP
@@ -402,8 +460,8 @@ EXT_DOOR = {'Ext_Door', 'Ext_DoorPanel0', 'Ext_DoorPanel1', 'Ext_Knob'}
 
 # ---------- 빛: 펜던트 아래로 넓은 원뿔 ----------
 for nm, shadow in (('lit_sh', True), ('lit_nosh', False)):
-    ld = bpy.data.lights.new(nm, 'SPOT'); ld.energy = 900; ld.spot_size = math.radians(146); ld.spot_blend = 0.06
-    ld.shadow_soft_size = 0.02; ld.use_shadow = shadow
+    ld = bpy.data.lights.new(nm, 'SPOT'); ld.energy = 900; ld.spot_size = math.radians(146); ld.spot_blend = 0.06; ld.color = (1.0, .8, .58)
+    ld.shadow_soft_size = 0.02; ld.use_shadow = shadow; ld.color = (1.0, .8, .58)
     lo = bpy.data.objects.new(nm, ld); lo.location = (0, 0, ZH - 0.75); sc.collection.objects.link(lo)
     if not sc.view_layers[0].lightgroups.get(nm): sc.view_layers[0].lightgroups.add(name=nm)
     lo.lightgroup = nm
@@ -526,5 +584,15 @@ for name in SHOTS:
             o.hide_render = hidden
         sc.render.filepath = f'{OUT}/{name}__{var}.exr'; bpy.ops.render.render(write_still=True)
 json.dump({k: v['index'] for k, v in ITEMS.items()}, open(f'{OUT}/items.json', 'w'), indent=1)
+anim = {}
+for name in SHOTS:
+    if name not in CAMS or name == 'exterior': continue
+    s_ = CAMS[name]; cam.location = s_['location']; cam.rotation_euler = s_['rotation_euler']; cd.type = 'PERSP'; cd.lens = s_['lens_mm']; cd.shift_y = s_.get('shift_y', 0)
+    bpy.context.view_layer.update()
+    c_ = world_to_camera_view(sc, cam, Vector((1.75, -Y + .04, 2.05))); e_ = world_to_camera_view(sc, cam, Vector((1.75 + .15, -Y + .04, 2.05)))
+    W_, H_ = sc.render.resolution_x, sc.render.resolution_y
+    if 0 < c_.x < 1 and 0 < c_.y < 1 and c_.z > 0:
+        anim[name] = {'clock': [c_.x * W_, (1 - c_.y) * H_, abs(e_.x - c_.x) * W_, abs(e_.y - c_.y) * H_ + 0.0]}
+json.dump(anim, open(f'{OUT}/anim.json', 'w'))
 bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/sai_room_styled.blend')
 print('done')

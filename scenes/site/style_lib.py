@@ -18,6 +18,7 @@ def to_ux(img, col, P, m, hm, a, empty):
     out = out * (1 - a) + blue * a
     g = np.random.default_rng(5).normal(0, .012, (H, W)).astype(np.float32)
     return np.clip(out + g[..., None], 0, 1)
+LAST = {}
 def stylize(src, mode='jazz', hatch_on=True):
     f = OpenEXR.File(src)
     P = {k.split('.', 1)[1]: np.asarray(c.pixels, np.float32) for part in f.parts for k, c in part.channels.items() if k.startswith('ViewLayer.')}
@@ -56,7 +57,8 @@ def stylize(src, mode='jazz', hatch_on=True):
             cv2.line(hatch, (int(xx * 16), y * 16), (int((xx + rng.uniform(-0.8, 0.8)) * 16), (y + ln) * 16), float(rng.uniform(0.55, 1.0)), 1, cv2.LINE_AA, shift=4)
             y += ln + int(rng.integers(2, 9))
     thr = rng.random((H, W)).astype(np.float32) * 0.35
-    hm = np.clip((m - thr) * 2.2, 0, 1) * hatch * (1.0 if hatch_on else 0.0)
+    hm_all = np.clip((m - thr) * 2.2, 0, 1) * hatch; LAST.update(hm=hm_all, lit=lit * cone)
+    hm = hm_all * (1.0 if hatch_on else 0.0)
     ink = np.array([0.11, 0.08, 0.07], np.float32)
     img = img * (1 - 0.0 * m[..., None])
     img = img * (1 - 0.72 * hm[..., None]) + ink * 0.72 * hm[..., None]

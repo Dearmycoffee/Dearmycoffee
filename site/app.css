@@ -48,7 +48,28 @@ body[data-mode=ux] .bulb{background:transparent;box-shadow:0 0 0 2px var(--line)
 .set img{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .set img.layer{transition:transform .28s cubic-bezier(.3,1.6,.5,1)}
 .set img.layer.is-hot{transform:translateY(-8px);filter:drop-shadow(0 6px 0 rgba(26,17,16,.18))}
-.set svg{position:absolute;inset:0;width:100%;height:100%}
+.set > svg:last-child{position:absolute;inset:0;width:100%;height:100%}
+/* 조명 일렁임: 빛 층은 밝아지고, 빗금(그림자) 층은 옅어지며 조금 비켜 간다 */
+.set img.fx-light{mix-blend-mode:soft-light;opacity:calc(.35 + var(--flick,.5) * .45)}
+.set img.fx-hatch{opacity:calc(1 - var(--flick,.5) * .28);transform:translate(calc(var(--flick,.5) * 2.5px - 1.2px),calc(var(--flick,.5) * 1.2px))}
+/* 커튼: 열린 창으로 바람이 들어와 살랑 */
+.set img.curtain{transform-origin:50% 0;animation:sway 5.5s ease-in-out infinite}
+.set img.curtain[data-key="curtain_r"]{animation-duration:6.3s;animation-delay:-2s}
+@keyframes sway{0%,100%{transform:skewY(0) scaleX(1)}30%{transform:skewY(.8deg) scaleX(1.025)}55%{transform:skewY(-.4deg) scaleX(.99)}75%{transform:skewY(1.3deg) scaleX(1.04)}}
+/* 시계 바늘 */
+.set svg.clock{position:absolute;overflow:visible;pointer-events:none}
+.clock line{stroke:#2a1f1b;stroke-linecap:round}.clock .h{stroke-width:2.6}.clock .m{stroke-width:1.8}.clock .s{stroke:#A8322A;stroke-width:1;transition:transform .18s cubic-bezier(.3,1.8,.5,1)}.clock circle{fill:#2a1f1b}
+.set[data-mode="ux"] .clock line,.set[data-mode="ux"] .clock circle{stroke:#3854FF;fill:#3854FF}.set[data-mode="ux"] .clock .s{stroke:#E8FF35}
+/* UX: 누를 수 있는 물건은 형광 테두리 */
+.set[data-mode="ux"] img.layer:not(.curtain){filter:drop-shadow(1px 0 0 #E8FF35) drop-shadow(-1px 0 0 #E8FF35) drop-shadow(0 1px 0 #E8FF35) drop-shadow(0 -1px 0 #E8FF35);animation:uxglow 2.6s ease-in-out infinite alternate}
+.set[data-mode="ux"] img.layer.is-hot{animation:none;filter:drop-shadow(2px 0 0 #E8FF35) drop-shadow(-2px 0 0 #E8FF35) drop-shadow(0 2px 0 #E8FF35) drop-shadow(0 -2px 0 #E8FF35) drop-shadow(0 0 10px rgba(232,255,53,.6))}
+@keyframes uxglow{from{opacity:1}to{opacity:.82}}
+/* 다가가기 */
+.wall.is-near .canvas,body.is-reading .wall.is-near.is-at .canvas{transform:scale(var(--s)) translate(var(--cx),var(--cy)) scale(1.7) translate(calc(-1 * var(--nx)),calc(-1 * var(--ny)))}
+.wall.is-at .canvas{cursor:zoom-in}.wall.is-near .canvas{cursor:zoom-out}.wall .hit{cursor:pointer}
+.near-back{background:#F6EEDD;color:#2a1f1b;position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:30}
+body.is-near .near-back{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+body.is-leaving{transition:opacity .6s;opacity:0}
 .hit{cursor:pointer;outline:none}
 .hit polygon{fill:transparent;stroke:transparent;stroke-width:5;stroke-linejoin:round;pointer-events:all}
 .hit:focus-visible polygon{stroke:var(--line);stroke-dasharray:10 8}
@@ -145,6 +166,8 @@ body[data-mode=ux] .note-close,body[data-mode=ux] .note-nav button{background:rg
  .set.is-entering{transition:none}
  :root{--slide-ms:1ms;--fade-ms:1ms}
  .set img.layer{transition:none}
+ .set img.curtain,.set[data-mode="ux"] img.layer{animation:none}
+ .wall.is-near .canvas{transition:none}
  body.is-reading .wall.is-at .canvas{transform:scale(var(--s))}
 }
 
