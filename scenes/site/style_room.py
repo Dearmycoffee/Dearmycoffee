@@ -1,0 +1,205 @@
+"""SaI 방: 미드저니 시안(손 잉크 편집 일러스트) 질감·색 따라 하기.
+Blender가 하는 일: 형태, 펜던트 조명 원뿔(직접광), 가림(AO), 나무결 색, 잉크 선(Freestyle 패스).
+후처리(style_post.py)가 하는 일: 빛 2단, 빗금 그림자, 종이 결, 선 합성.
+카메라는 방 가이드(cameras.json)와 같다. 사용: python style_room.py <out_dir> <shot> [<shot> ...]"""
+import sys, os, math, json
+import bpy
+from mathutils import Vector
+args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
+args = [a for a in args if not a.endswith('.py')]
+OUT, SHOTS = args[0], args[1:]
+os.makedirs(OUT, exist_ok=True)
+CAMS = json.load(open('/home/claude/site_build/out/guides/cameras.json'))['shots']
+X, Y, ZH, T = 2.5, 2.1, 2.7, 0.10
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene
+
+def lin(h):
+    h = h.lstrip('#'); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c] + [1]
+MATS = {}
+def mat(name, col, wood=None, emit=None, weave=False):
+    if name in MATS: return MATS[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links
+    out = N['Material Output']; N.remove(N['Principled BSDF'])
+    d = N.new('ShaderNodeBsdfDiffuse'); d.inputs['Roughness'].default_value = 1
+    if wood:   # 나무결: 길게 늘인 물결 무늬 → 가는 짙은 줄
+        tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = wood
+        wv = N.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value = 4.0; wv.inputs['Distortion'].default_value = 1.2
+        wv.inputs['Detail'].default_value = 3.0; wv.inputs['Detail Scale'].default_value = 1.5
+        rp = N.new('ShaderNodeValToRGB'); cr = rp.color_ramp; cr.interpolation = 'LINEAR'
+        dark = [c * 0.80 for c in lin(col)[:3]] + [1]
+        cr.elements[0].position = 0.0; cr.elements[0].color = dark
+        cr.elements[1].position = 0.12; cr.elements[1].color = lin(col)
+        e = cr.elements.new(0.9); e.color = lin(col)
+        L.new(tc.outputs['Object'], mp.inputs[0]); L.new(mp.outputs[0], wv.inputs['Vector']); L.new(wv.outputs['Fac'], rp.inputs[0])
+        L.new(rp.outputs[0], d.inputs['Color'])
+    elif weave:
+        tc = N.new('ShaderNodeTexCoord'); ck = N.new('ShaderNodeTexChecker'); ck.inputs['Scale'].default_value = 60
+        ck.inputs['Color1'].default_value = lin(col); ck.inputs['Color2'].default_value = [c * 0.7 for c in lin(col)[:3]] + [1]
+        L.new(tc.outputs['Generated'], ck.inputs['Vector']); L.new(ck.outputs['Color'], d.inputs['Color'])
+    else:
+        d.inputs['Color'].default_value = lin(col)
+    if emit:
+        em = N.new('ShaderNodeEmission'); em.inputs['Color'].default_value = lin(emit); em.inputs['Strength'].default_value = 1.0
+        L.new(em.outputs[0], out.inputs[0])
+    else:
+        L.new(d.outputs[0], out.inputs[0])
+    MATS[name] = m; return m
+
+def box(name, size, loc, m, rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot)
+    o = bpy.context.active_object; o.name = name; o.scale = size
+    bpy.ops.object.transform_apply(scale=True); o.data.materials.append(m); return o
+def cyl(name, r, h, loc, m, rot=(0, 0, 0), v=48):
+    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=h, location=loc, rotation=rot, vertices=v)
+    o = bpy.context.active_object; o.name = name; o.data.materials.append(m)
+    for p in o.data.polygons: p.use_smooth = len(p.vertices) == 4
+    return o
+
+# ---------- 색 (시안 1에서 뽑은 값: 빛 안쪽 기준) ----------
+WALL, CEIL, FLOOR = mat('wall', '#EFE8D8'), mat('ceil', '#D9CDB8'), mat('floor', '#D6C5AB')
+TRIM = mat('trim', '#5E4637', wood=(1, 1, 30))
+CAB = mat('cabinet', '#7A6151', wood=(1, 1, 18))
+DOOR = mat('door', '#9F8170', wood=(2, 22, 1))
+SHELF = mat('shelf', '#5C4A3E', wood=(1, 1, 30))
+BENCH = mat('bench', '#7C6253', wood=(1, 1, 24))
+APRON = mat('apron', '#8E7C6C')
+PAPER = mat('paper', '#F6EEDD'); NOTE = mat('note', '#F4E6C6')
+CLIP = mat('clip', '#3B302A'); METAL = mat('metal', '#6E655C')
+BOARD = mat('board', '#8A6E5C', wood=(1, 1, 14))
+FRAME = mat('frame', '#6B5242', wood=(1, 1, 20))
+BOOK = [mat('book0', '#D9CBB2'), mat('book1', '#BFAE93'), mat('book2', '#CDBFA6')]
+RUG = mat('rug', '#E3D6BD', weave=True); SEAT = mat('seat', '#9D8C78', weave=True)
+SHADE = mat('shade', '#5A4335', wood=(1, 1, 40)); GLOW = mat('glow', '#000000', emit='#F3C88A')
+SW = mat('switch', '#A08672')
+
+# ---------- 방 ----------
+box('Wall_N', (2 * X + 2 * T, T, ZH), (0, Y + T / 2, ZH / 2), WALL)
+box('Wall_S', (2 * X + 2 * T, T, ZH), (0, -Y - T / 2, ZH / 2), WALL)
+box('Wall_E', (T, 2 * Y, ZH), (X + T / 2, 0, ZH / 2), WALL)
+box('Wall_W', (T, 2 * Y, ZH), (-X - T / 2, 0, ZH / 2), WALL)
+box('Floor', (2 * X + 2 * T, 2 * Y + 2 * T, T), (0, 0, -T / 2), FLOOR)
+box('Ceiling', (2 * X + 2 * T, 2 * Y + 2 * T, T), (0, 0, ZH + T / 2), CEIL)
+for k, (sz, lc) in {'N': ((2 * X, 0.025, 0.11), (0, Y - 0.0125, 0.055)), 'S': ((2 * X, 0.025, 0.11), (0, -Y + 0.0125, 0.055)),
+                    'E': ((0.025, 2 * Y, 0.11), (X - 0.0125, 0, 0.055)), 'W': ((0.025, 2 * Y, 0.11), (-X + 0.0125, 0, 0.055))}.items():
+    box('Base_' + k, sz, lc, TRIM)
+# 펜던트: 짙은 나무 드럼 갓, 아래가 따뜻하게 빛난다
+cyl('Lamp_Cord', 0.007, 0.55, (0, 0, ZH - 0.275), CLIP, v=12)
+cyl('Lamp_Shade', 0.24, 0.16, (0, 0, ZH - 0.63), SHADE)
+cyl('Lamp_Glow', 0.225, 0.004, (0, 0, ZH - 0.712), GLOW)
+
+# ---------- 북: 작업벽 (긴 작업대, 앞판 빗금, 의자와 러그) ----------
+by = Y - 0.34
+box('Bench_Top', (3.2, 0.62, 0.07), (0, by, 0.745), BENCH)
+box('Bench_Apron', (3.1, 0.02, 0.52), (0, by - 0.24, 0.45), APRON)
+for i, x in enumerate((-1.48, 1.48)):
+    box(f'Bench_Leg{i}', (0.07, 0.07, 0.71), (x, by - 0.24, 0.355), BENCH)
+box('Rug', (1.3, 0.80, 0.012), (-0.3, Y - 1.05, 0.006), RUG)
+cx, cy = -0.3, Y - 0.88
+box('Chair_Seat', (0.46, 0.44, 0.05), (cx, cy, 0.45), SEAT)
+box('Chair_Back', (0.46, 0.04, 0.34), (cx, cy - 0.22, 0.70), SEAT, rot=(math.radians(-8), 0, 0))
+for i, (dx, dy) in enumerate([(-0.2, -0.19), (0.2, -0.19), (-0.2, 0.19), (0.2, 0.19)]):
+    box(f'Chair_Leg{i}', (0.04, 0.04, 0.43), (cx + dx, cy + dy, 0.215), BENCH)
+box('Plate', (0.40, 0.03, 0.13), (1.75, Y - 0.015, 2.12), SHELF)
+
+# ---------- 동: 사진벽 (선반 위 클립보드 2×2) ----------
+ex = X - 0.02
+box('Ledge', (0.14, 2.0, 0.04), (X - 0.07, 0.0, 0.98), SHELF)
+for r in range(2):
+    for c in range(2):
+        zc, yc = 1.62 - r * 0.58, -0.45 + c * 0.9
+        box(f'Board_{r}{c}', (0.02, 0.78, 0.52), (ex - 0.01, yc, zc), BOARD)
+        for j, dy in enumerate((-0.19, 0.19)):
+            box(f'Paper_{r}{c}{j}', (0.006, 0.32, 0.42), (ex - 0.025, yc + dy, zc - 0.02), PAPER)
+            box(f'Clip_{r}{c}{j}', (0.03, 0.06, 0.045), (ex - 0.035, yc + dy, zc + 0.20), CLIP)
+
+# ---------- 남: 도구벽 (선반의 빈 액자·책, 문 여섯 짝 수납장) ----------
+sy = -Y + 0.13
+box('Shelf', (3.4, 0.24, 0.045), (0, sy, 1.62), SHELF)
+for i, (x, w, h) in enumerate([(-1.05, 0.38, 0.30), (-0.25, 0.26, 0.36), (0.12, 0.26, 0.36), (0.49, 0.26, 0.36)]):
+    t = 0.028; z0 = 1.6425; tilt = (math.radians(-6), 0, 0)
+    box(f'FrameBack{i}', (w - 0.01, 0.01, h - 0.01), (x, sy - 0.005, z0 + h / 2), PAPER, rot=tilt)
+    for j, (sz, lc) in enumerate([((w, 0.03, t), (x, sy - 0.02, z0 + t / 2)), ((w, 0.03, t), (x, sy - 0.02, z0 + h - t / 2)),
+                                  ((t, 0.03, h), (x - w / 2 + t / 2, sy - 0.02, z0 + h / 2)), ((t, 0.03, h), (x + w / 2 - t / 2, sy - 0.02, z0 + h / 2))]):
+        box(f'Frame{i}_{j}', sz, lc, FRAME, rot=tilt)
+for i in range(5):
+    box(f'Book{i}', (0.36, 0.22, 0.035), (-1.55, sy, 1.66 + i * 0.037), BOOK[i % 3])
+cab_h = 0.80
+box('Cabinet', (3.0, 0.42, cab_h), (0, -Y + 0.21, 0.06 + cab_h / 2), CAB)
+for i in range(6):
+    box(f'CabDoor{i}', (0.47, 0.012, cab_h - 0.08), (-1.25 + i * 0.5, -Y + 0.425, 0.06 + cab_h / 2), CAB)
+
+# ---------- 서: 입구 (문, 메모, 스위치, 작은 선반) ----------
+dx_ = -X + 0.035
+box('Door', (0.05, 1.0, 2.05), (dx_, 0.25, 1.025), DOOR)
+cyl('Knob', 0.035, 0.06, (dx_ + 0.06, 0.65, 1.0), METAL, rot=(0, math.pi / 2, 0), v=20)
+box('Note', (0.004, 0.20, 0.24), (dx_ + 0.03, 0.15, 1.40), NOTE, rot=(math.radians(4), 0, 0))
+box('NotePin', (0.01, 0.025, 0.03), (dx_ + 0.035, 0.15, 1.52), METAL)
+box('Switch', (0.02, 0.09, 0.14), (-X + 0.01, 1.05, 1.25), SW)
+box('Switch_Lever', (0.025, 0.02, 0.04), (-X + 0.03, 1.05, 1.27), CLIP)
+box('Wall_Shelf', (0.14, 0.55, 0.035), (-X + 0.07, -1.25, 1.70), SHELF)
+
+# ---------- 빛: 펜던트 아래로 넓은 원뿔 ----------
+for nm, shadow in (('lit_sh', True), ('lit_nosh', False)):
+    ld = bpy.data.lights.new(nm, 'SPOT'); ld.energy = 900; ld.spot_size = math.radians(146); ld.spot_blend = 0.06
+    ld.shadow_soft_size = 0.02; ld.use_shadow = shadow
+    lo = bpy.data.objects.new(nm, ld); lo.location = (0, 0, ZH - 0.75); sc.collection.objects.link(lo)
+    if not sc.view_layers[0].lightgroups.get(nm): sc.view_layers[0].lightgroups.add(name=nm)
+    lo.lightgroup = nm
+
+# 빗금용 빛: 천장 가까이 높은 점광원(그림자 있음/없음). 선반·물건 아래로 짧은 그림자를 만든다.
+for nm, shadow in (('hatch_sh', True), ('hatch_nosh', False)):
+    ld = bpy.data.lights.new(nm, 'POINT'); ld.energy = 300; ld.shadow_soft_size = 0.12; ld.use_shadow = shadow
+    lo = bpy.data.objects.new(nm, ld); lo.location = (0, 0, ZH - 0.12); sc.collection.objects.link(lo)
+    sc.view_layers[0].lightgroups.add(name=nm); lo.lightgroup = nm
+# 빛줄기: 램프에서 아래로 퍼지는 얇은 원뿔 껍질(투명 + 아주 약한 발광) → 쐐기 모양 빛
+bm = bpy.data.materials.new('beam'); bm.use_nodes = True; nt = bm.node_tree; N, L = nt.nodes, nt.links
+N.remove(N['Principled BSDF']); tr = N.new('ShaderNodeBsdfTransparent'); em = N.new('ShaderNodeEmission')
+em.inputs['Color'].default_value = lin('#FFF4DE'); em.inputs['Strength'].default_value = 0.02
+ad = N.new('ShaderNodeAddShader'); L.new(tr.outputs[0], ad.inputs[0]); L.new(em.outputs[0], ad.inputs[1]); L.new(ad.outputs[0], N['Material Output'].inputs[0])
+bpy.ops.mesh.primitive_cone_add(vertices=96, radius1=1.95 * math.tan(math.radians(58)), radius2=0.20, depth=1.95, end_fill_type='NOTHING', location=(0, 0, 1.95 / 2))
+beam = bpy.context.active_object; beam.name = 'Beam'; beam.data.materials.append(bm)
+beam.visible_shadow = False; beam.visible_diffuse = False; beam.visible_glossy = False
+noline = bpy.data.collections.new('NoLine'); sc.collection.children.link(noline)
+room_c = bpy.data.collections.new('Room'); sc.collection.children.link(room_c)
+for o in list(sc.collection.objects):
+    if o.type == 'MESH':
+        sc.collection.objects.unlink(o); (noline if o is beam else room_c).objects.link(o)
+for n in ('Lamp_Cord', 'Lamp_Shade', 'Lamp_Glow'): bpy.data.objects[n].visible_shadow = False
+
+# ---------- 렌더 설정 ----------
+w = bpy.data.worlds.new('W'); sc.world = w; w.use_nodes = True
+w.node_tree.nodes['Background'].inputs['Color'].default_value = (0.25, 0.23, 0.2, 1)
+w.light_settings.distance = 0.25                    # AO 거리: 물건 둘레 그늘 → 빗금 자리
+sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 24; sc.cycles.use_denoising = False
+sc.cycles.max_bounces = 0
+sc.render.resolution_x, sc.render.resolution_y = 1536, 1024
+sc.view_settings.view_transform = 'Standard'
+vl = sc.view_layers[0]
+vl.use_pass_diffuse_color = vl.use_pass_diffuse_direct = vl.use_pass_ambient_occlusion = vl.use_pass_emit = True
+sc.render.use_freestyle = True; sc.render.line_thickness_mode = 'ABSOLUTE'
+fs = vl.freestyle_settings; fs.as_render_pass = True; fs.crease_angle = math.radians(135)
+ls = fs.linesets[0] if fs.linesets else fs.linesets.new('ink')
+ls.select_silhouette = ls.select_border = ls.select_crease = True; ls.select_contour = True
+st = ls.linestyle or bpy.data.linestyles.new('ink'); ls.linestyle = st
+st.color = (0.012, 0.008, 0.006); st.thickness = 2.4
+nz = st.thickness_modifiers.new('wobble', 'NOISE'); nz.amplitude = 1.2; nz.period = 60
+gn = st.geometry_modifiers.new('hand', 'PERLIN_NOISE_1D'); gn.amplitude = 0.7; gn.frequency = 12
+sc.render.image_settings.media_type = 'MULTI_LAYER_IMAGE'; sc.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; sc.render.image_settings.color_depth = '16'
+
+vl.layer_collection.children['NoLine'].exclude = True
+vb = sc.view_layers.new('Beam'); vb.use_freestyle = False; vb.use_pass_emit = True
+vb.layer_collection.children['Room'].holdout = True
+cd = bpy.data.cameras.new('Cam'); cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(cam); sc.camera = cam
+for name in SHOTS:
+    s = CAMS[name]
+    cam.location = s['location']; cam.rotation_euler = s['rotation_euler']
+    cd.type = s['type']; cd.sensor_width = 36
+    if s['type'] == 'PERSP': cd.lens = s['lens_mm']
+    else: cd.ortho_scale = s['ortho_scale']
+    for o in sc.objects:
+        if o.type == 'MESH': o.hide_render = o.name in s['hidden'] or ((o.name.startswith('Lamp') or o.name == 'Beam') and 'Ceiling' in s['hidden'])
+    sc.render.filepath = f'{OUT}/{name}.exr'; bpy.ops.render.render(write_still=True)
+bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/sai_room_styled.blend')
+print('done')
