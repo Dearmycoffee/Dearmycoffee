@@ -118,6 +118,34 @@ function setMode(m,first){
   requestAnimationFrame(tick)})(0);
 })();
 
+/* 현관 인트로: 문이 열리고 문 안으로 걸어 들어간다. 한 번 본 뒤에는(같은 탭) 건너뛴다 */
+(()=>{
+ const el=$('#intro');if(!el)return;
+ let seen=false;try{seen=sessionStorage.getItem('sai-intro')==='1'}catch(e){}
+ if(reduce||seen){el.remove();return}
+ const sc_=$('#introScene'),door=$('#introDoor'),room=$('#introRoom');let M=null,k=1,done=false;
+ fetch('data/intro.json').then(r=>r.json()).then(m=>{M=m;place()});
+ function place(){if(!M)return;const [w,h]=M.size;const [x0,y0,x1,y1]=M.doorway,[dx,dy,dw,dh]=M.door;
+  const portrait=innerHeight>innerWidth;k=portrait?innerWidth/((x1-x0)*3.3):Math.max(innerWidth/w,innerHeight/h);
+  const cx=portrait?(x0+x1)/2+(x1-x0)*.55:w/2, cy=portrait?(y0+y1)/2+(y1-y0)*.05:h/2;
+  sc_.style.width=w*k+'px';sc_.style.height=h*k+'px';sc_.style.marginLeft=-cx*k+'px';sc_.style.marginTop=-cy*k+'px';
+  Object.assign(room.style,{left:x0*k+'px',top:y0*k+'px',width:(x1-x0)*k+'px',height:(y1-y0)*k+'px'});
+  Object.assign(door.style,{left:dx*k+'px',top:dy*k+'px',width:dw*k+'px',height:dh*k+'px'});
+  door.style.setProperty('--hx',M.hinge==='right'?'100%':'0%');door.style.setProperty('--swing',M.hinge==='right'?'-72deg':'72deg');
+  sc_.style.setProperty('--ox',(x0+x1)/2*k+'px');sc_.style.setProperty('--oy',(y0+y1)/2*k+'px')}
+ addEventListener('resize',place);
+ function enter(){if(done||!M)return;done=true;try{sessionStorage.setItem('sai-intro','1')}catch(e){}
+  el.classList.add('is-open');
+  setTimeout(()=>{const [x0,y0,x1,y1]=M.doorway;const s=Math.max(innerWidth/((x1-x0)*k),innerHeight/((y1-y0)*k))*1.15;
+   el.classList.add('is-in');sc_.style.transform=`scale(${s})`},850);
+  setTimeout(()=>el.classList.add('is-gone'),2050);
+  setTimeout(()=>el.remove(),2600)}
+ function skip(){done=true;try{sessionStorage.setItem('sai-intro','1')}catch(e){}el.classList.add('is-gone');setTimeout(()=>el.remove(),500)}
+ $('#introGo').addEventListener('click',enter);door.addEventListener('click',enter);$('#introSkip').addEventListener('click',skip);
+ addEventListener('keydown',e=>{if(!document.body.contains(el))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();enter()}if(e.key==='Escape')skip()},true);
+ setTimeout(()=>$('#introGo')?.focus({preventScroll:true}),300);
+})();
+
 /* 소리: 기본은 꺼짐. 켜면 지금 모드의 음악, 모드를 바꾸면 2초 동안 바꿔 넘긴다 */
 const Sound=(()=>{
  const tr={jazz:new Audio('assets/audio/jazz.mp3'),ux:new Audio('assets/audio/ux.mp3')},VOL=.55;

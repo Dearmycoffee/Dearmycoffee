@@ -147,3 +147,26 @@ body[data-mode=ux] .note-close,body[data-mode=ux] .note-nav button{background:rg
  .set img.layer{transition:none}
  body.is-reading .wall.is-at .canvas{transform:scale(var(--s))}
 }
+
+/* 현관 인트로: 바깥에서 문을 열고 들어간다 */
+.intro{position:fixed;inset:0;z-index:40;background:linear-gradient(#D8C3A0 62%,#B7A486 62%);overflow:hidden;transition:opacity .5s}
+.intro.is-gone{opacity:0;pointer-events:none}
+.intro-scene{position:absolute;left:50%;top:50%;transform-origin:var(--ox,50%) var(--oy,50%);will-change:transform}
+.intro-scene img{position:absolute;display:block;user-select:none;-webkit-user-drag:none}
+.intro-wall{left:0;top:0;width:100%;height:100%}
+.intro-room{object-fit:cover;filter:saturate(.9)}
+.intro-door{transform-origin:var(--hx,100%) 50%;transition:transform 1s cubic-bezier(.5,0,.2,1)}
+.intro.is-open .intro-door{transform:perspective(900px) rotateY(var(--swing,-78deg))}
+.intro.is-in .intro-scene{transition:transform 1.4s cubic-bezier(.7,0,.25,1)}
+.intro-ui{position:absolute;left:0;right:0;bottom:max(24px,4vh);display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 16px;transition:opacity .3s}
+.intro-btns{display:flex;gap:10px}
+.intro-card{position:absolute;left:50%;top:max(20px,5vh);translate:-50% 0;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center;transition:opacity .3s;padding:12px 18px 14px;background:rgba(247,239,221,.92);border:2px solid #1A1110;box-shadow:4px 4px 0 #732210;max-width:560px;
+ opacity:0;transform:translateY(8px);animation:introIn .8s .35s cubic-bezier(.2,.8,.2,1) forwards}
+.intro-k{margin:0;font:400 19px/1.1 "Gaegu",cursive;color:#196271}
+.intro-t{margin:4px 0 0;font-weight:700;font-size:clamp(15px,2.1vw,20px);line-height:1.45;letter-spacing:-.01em;color:#1A1110;text-wrap:balance}
+@keyframes introIn{to{opacity:1;transform:none}}
+.intro.is-open .intro-ui,.intro.is-open .intro-card{opacity:0;pointer-events:none}
+.intro-go{min-height:48px;padding:0 24px;border:2px solid #1A1110;background:#F7EFDD;color:#1A1110;font-weight:700;font-size:16px;cursor:pointer;box-shadow:4px 4px 0 #732210}
+.intro-go:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 #732210}
+.intro-skip{min-height:48px;padding:0 16px;border:0;background:transparent;color:#1A1110;font-size:14px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.intro{display:none}}

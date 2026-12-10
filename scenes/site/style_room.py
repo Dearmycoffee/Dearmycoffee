@@ -17,6 +17,7 @@ CAMS.update({
  'front_work':  dict(location=[0, -Y + BACK, H_CAM], rotation_euler=[math.pi / 2, 0, 0], type='PERSP', lens_mm=22, shift_y=-0.07, hidden=['Lamp_Cord', 'Lamp_Shade', 'Lamp_Glow']),
  'front_photo': dict(location=[-X + BACK, 0, H_CAM], rotation_euler=[math.pi / 2, 0, -math.pi / 2], type='PERSP', lens_mm=28, shift_y=-0.07, hidden=['Lamp_Cord', 'Lamp_Shade', 'Lamp_Glow']),
  'front_tool':  dict(location=[0, Y - BACK, H_CAM], rotation_euler=[math.pi / 2, 0, math.pi], type='PERSP', lens_mm=22, shift_y=-0.07, hidden=['Lamp_Cord', 'Lamp_Shade', 'Lamp_Glow']),
+ 'exterior':    dict(location=[-X - 5.2, 0.25, 1.25], rotation_euler=[math.pi / 2, 0, -math.pi / 2], type='PERSP', lens_mm=30, shift_y=-0.02, hidden=[]),
  'front_entry': dict(location=[X - BACK, 0, H_CAM], rotation_euler=[math.pi / 2, 0, math.pi / 2], type='PERSP', lens_mm=28, shift_y=-0.07, hidden=['Lamp_Cord', 'Lamp_Shade', 'Lamp_Glow']),
 })
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -360,11 +361,44 @@ WIRE = CLIP
 n_ = 17
 for i_ in range(n_):
     t = i_ / (n_ - 1); x_ = -1.85 + 3.7 * t; z_ = 2.46 - .22 * math.sin(math.pi * t)
-    cyl(f'Bulb{i_}', .03, .06, (x_, Y - .06, z_ - .035), BULB, v=12)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=.032, location=(x_, Y - .06, z_ - .04)); bb_ = bpy.context.active_object; bb_.name = f'Bulb{i_}'; bb_.data.materials.append(BULB)
     if i_ < n_ - 1:
         t2 = (i_ + 1) / (n_ - 1); x2 = -1.85 + 3.7 * t2; z2 = 2.46 - .22 * math.sin(math.pi * t2)
         L_ = math.hypot(x2 - x_, z2 - z_); ang = math.atan2(z2 - z_, x2 - x_)
         box(f'Wire{i_}', (L_, .006, .006), ((x_ + x2) / 2, Y - .06, (z_ + z2) / 2), WIRE, rot=(0, -ang, 0))
+
+
+# ================= 집 바깥: 첫 화면 현관 (입구벽 바깥쪽) =================
+EXT = []
+def ext(o): EXT.append(o); return o
+EXTW = mat('ext_wall', '#D8C3A0'); EXTD = mat('ext_trim', '#5C4A3E', wood=(1, 1, 24)); GROUND = mat('ground', '#B7A486')
+DOORX = mat('door_ext', '#7A5644', wood=(2, 22, 1)); STEP = mat('step', '#CDBB9C')
+ex_x, dy_, dw_, dh_ = -X - 0.16, 0.25, 1.0, 2.05
+# 바깥벽: 문 자리를 뚫는다
+ewall = ext(box('Ext_Wall', (0.1, 7.0, 3.8), (ex_x, dy_, 1.7), EXTW))
+cut = box('Ext_Cut', (0.4, dw_, dh_), (ex_x, dy_, dh_ / 2), EXTW)
+bm_ = ewall.modifiers.new('door', 'BOOLEAN'); bm_.object = cut; bm_.operation = 'DIFFERENCE'
+bpy.context.view_layer.objects.active = ewall; bpy.ops.object.modifier_apply(modifier='door'); bpy.data.objects.remove(cut)
+ext(box('Ext_Ground', (3.0, 7.0, 0.1), (ex_x - 1.5, dy_, -0.05), GROUND))
+ext(box('Ext_Step', (0.45, 1.5, 0.08), (ex_x - 0.27, dy_, 0.04), STEP))
+for j, (sz, lc) in enumerate([((0.08, dw_ + .2, .1), (ex_x - .08, dy_, dh_ + .05)), ((0.08, .1, dh_), (ex_x - .08, dy_ - dw_ / 2 - .05, dh_ / 2)),
+                             ((0.08, .1, dh_), (ex_x - .08, dy_ + dw_ / 2 + .05, dh_ / 2))]):
+    ext(box(f'Ext_Trim{j}', sz, lc, EXTD))
+ext(box('Ext_Canopy', (0.55, 1.6, 0.07), (ex_x - .28, dy_, dh_ + .35), EXTD))
+for j, yy in enumerate((dy_ - .7, dy_ + .7)): ext(box(f'Ext_Bracket{j}', (0.4, .04, .04), (ex_x - .2, yy, dh_ + .25), EXTD, rot=(0, math.radians(35), 0)))
+ext(box('Ext_Lamp', (0.1, .14, .22), (ex_x - .1, dy_ + .85, 1.75), EXTD)); ext(box('Ext_LampGlow', (0.02, .1, .16), (ex_x - .155, dy_ + .85, 1.75), GLOW))
+ext(box('Ext_Plate', (0.03, .36, .17), (ex_x - .07, dy_ - .95, 1.62), EXTD))
+for nm_, body_, size_, zz_ in (('Ext_PlateText', 'SaI', .1, 1.585),):
+    bpy.ops.object.text_add(location=(ex_x - .09, dy_ - .95 + .1, zz_), rotation=(math.pi / 2, 0, -math.pi / 2))
+    tx_ = bpy.context.active_object; tx_.name = nm_; tx_.data.body = body_; tx_.data.size = size_; tx_.data.materials.append(mat('cream_t', '#F0D29F')); ext(tx_)
+ext(box('Ext_Mat', (0.45, .8, .015), (ex_x - .3, dy_, .09), MATT))
+pot_before = set(o.name for o in bpy.data.objects); plant('Ext_Plant', ex_x - .35, dy_ - 1.1, 0, h=.75, r=.16)
+for o in bpy.data.objects:
+    if o.name not in pot_before: ext(o)
+door_leaf = ext(box('Ext_Door', (0.05, dw_ - .01, dh_ - .01), (ex_x, dy_, dh_ / 2), DOORX))
+for j, zz in enumerate((1.45, .55)): ext(box(f'Ext_DoorPanel{j}', (0.01, dw_ - .26, .75), (ex_x - .03, dy_, zz), mat('door_ext_d', '#6A4A3A')))
+ext(cyl('Ext_Knob', .035, .05, (ex_x - .05, dy_ + .38, 1.0), METAL, rot=(0, math.pi / 2, 0), v=20))
+EXT_DOOR = {'Ext_Door', 'Ext_DoorPanel0', 'Ext_DoorPanel1', 'Ext_Knob'}
 
 # ---------- 빛: 펜던트 아래로 넓은 원뿔 ----------
 for nm, shadow in (('lit_sh', True), ('lit_nosh', False)):
@@ -383,6 +417,11 @@ for nm, shadow in (('lit_sh', True), ('lit_nosh', False)):
     ld = bpy.data.lights.new(nm + '_win', 'AREA'); ld.energy = 260; ld.size = .6; ld.size_y = .85; ld.shape = 'RECTANGLE'
     ld.use_shadow = False; ld.color = (1.0, .72, .45)   # 창빛은 그림자 없이: 옆벽에 흐린 얼룩이 생기지 않게
     lo = bpy.data.objects.new(nm + '_win', ld); lo.location = (X - .05, -1.52, 1.55); lo.rotation_euler = (0, math.radians(55), 0)
+    sc.collection.objects.link(lo); lo.lightgroup = nm
+for nm, shadow in (('lit_sh', True), ('lit_nosh', False)):
+    ld = bpy.data.lights.new(nm + '_porch', 'SPOT'); ld.energy = 500; ld.spot_size = math.radians(120); ld.spot_blend = .5
+    ld.use_shadow = False; ld.color = (1.0, .82, .6)
+    lo = bpy.data.objects.new(nm + '_porch', ld); lo.location = (-X - .7, .25, 2.6); lo.rotation_euler = (0, math.radians(-15), 0)
     sc.collection.objects.link(lo); lo.lightgroup = nm
 # 빗금용 빛: 천장 가까이 높은 점광원(그림자 있음/없음). 선반·물건 아래로 짧은 그림자를 만든다.
 for nm, shadow in (('hatch_sh', True), ('hatch_nosh', False)):
@@ -451,8 +490,25 @@ ALL_ITEM = {n for v in ITEMS.values() for n in v['objects']}
 def item_objs(keys): return {n for k in keys for n in ITEMS[k]['objects']}
 VARIANTS = {'base': set(), 'jazz': set(ITEMS) - UX_BENCH, 'ux': set(ITEMS) - JAZZ_BENCH}
 BENCH_SHOTS = {'corner_work-photo', 'corner_entry-work', 'dollhouse_NE', 'front_work', 'front_photo', 'front_entry', 'front_tool'}
+EXT_NAMES = {o.name for o in EXT}
+from bpy_extras.object_utils import world_to_camera_view
 for name in SHOTS:
     s_ = CAMS[name]
+    if name == 'exterior':
+        cam.location = s_['location']; cam.rotation_euler = s_['rotation_euler']; cd.type = 'PERSP'; cd.lens = s_['lens_mm']; cd.shift_y = s_['shift_y']
+        sc.render.film_transparent = True
+        for part, keep in (('wall', EXT_NAMES - EXT_DOOR), ('door', EXT_DOOR)):
+            for o in sc.objects:
+                if o.type in ('MESH', 'FONT'): o.hide_render = o.name not in keep
+            sc.render.filepath = f'{OUT}/exterior__{part}.exr'; bpy.ops.render.render(write_still=True)
+        bpy.context.view_layer.update()
+        corners = [Vector((ex_x - .03, dy_ + sy_ * dw_ / 2, sz_ * dh_)) for sy_ in (-1, 1) for sz_ in (0, 1)]
+        pts = [world_to_camera_view(sc, cam, c) for c in corners]
+        W_, H_ = sc.render.resolution_x, sc.render.resolution_y
+        json.dump({'doorway': [min(p.x for p in pts) * W_, (1 - max(p.y for p in pts)) * H_, max(p.x for p in pts) * W_, (1 - min(p.y for p in pts)) * H_],
+                   'hinge': 'right'}, open(f'{OUT}/exterior.json', 'w'))
+        sc.render.film_transparent = False
+        continue
     cam.location = s_['location']; cam.rotation_euler = s_['rotation_euler']
     cd.type = s_['type']; cd.sensor_width = 36
     cd.shift_y = s_.get('shift_y', 0.0)
@@ -462,9 +518,11 @@ for name in SHOTS:
         if var == 'ux' and name not in BENCH_SHOTS: continue
         show = item_objs(keys)
         for o in sc.objects:
+            if o.type == 'FONT': o.hide_render = True
             if o.type != 'MESH': continue
             hidden = o.name in s_['hidden'] or ((o.name.startswith('Lamp') or o.name == 'Beam') and 'Ceiling' in s_['hidden'])
             if o.name in ALL_ITEM: hidden = hidden or o.name not in show
+            if o.name in EXT_NAMES: hidden = True
             o.hide_render = hidden
         sc.render.filepath = f'{OUT}/{name}__{var}.exr'; bpy.ops.render.render(write_still=True)
 json.dump({k: v['index'] for k, v in ITEMS.items()}, open(f'{OUT}/items.json', 'w'), indent=1)

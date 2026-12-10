@@ -18,7 +18,7 @@ def to_ux(img, col, P, m, hm, a, empty):
     out = out * (1 - a) + blue * a
     g = np.random.default_rng(5).normal(0, .012, (H, W)).astype(np.float32)
     return np.clip(out + g[..., None], 0, 1)
-def stylize(src, mode='jazz'):
+def stylize(src, mode='jazz', hatch_on=True):
     f = OpenEXR.File(src)
     P = {k.split('.', 1)[1]: np.asarray(c.pixels, np.float32) for part in f.parts for k, c in part.channels.items() if k.startswith('ViewLayer.')}
     BEAM = next((np.asarray(c.pixels, np.float32)[..., :3] for part in f.parts for k, c in part.channels.items() if k == 'Beam.Emission'), None)
@@ -27,7 +27,7 @@ def stylize(src, mode='jazz'):
     H, W = ao.shape
     # 1) 빛: 원뿔 안(빛이 닿는 곳)은 밝게, 밖은 한 단 어둡고 따뜻하게. 램버트 명암은 쓰지 않는다(평면 색).
     sh = cv2.GaussianBlur(P['Combined_lit_sh'][..., :3].mean(2), (0, 0), 3); ns = cv2.GaussianBlur(P['Combined_lit_nosh'][..., :3].mean(2), (0, 0), 3)
-    ref = np.percentile(ns[ns > 0], 50) + 1e-6
+    ref = (np.percentile(ns[ns > 0], 50) if (ns > 0).any() else 1.0) + 1e-6
     cone = cv2.GaussianBlur((ns > 0.60 * ref).astype(np.float32), (0, 0), 1.6)
     lit_raw = (np.clip(sh / (ns + 1e-6), 0, 1) > 0.45) * (ns > 0.08 * ref)
     lit = cv2.GaussianBlur(lit_raw.astype(np.float32), (0, 0), 1.6)
@@ -44,7 +44,7 @@ def stylize(src, mode='jazz'):
     # 3) 빗금: 원뿔 안인데 물건에 가려 빛이 안 닿는 곳(드리운 그림자)에만
     m = np.clip(cone - cv2.GaussianBlur(((np.clip(sh / (ns + 1e-6), 0, 1) > 0.45)).astype(np.float32), (0, 0), 1.6), 0, 1)
     hs = cv2.GaussianBlur(P['Combined_hatch_sh'][..., :3].mean(2), (0, 0), 2); hn = cv2.GaussianBlur(P['Combined_hatch_nosh'][..., :3].mean(2), (0, 0), 2)
-    href = np.percentile(hn[hn > 0], 50) + 1e-6
+    href = (np.percentile(hn[hn > 0], 50) if (hn > 0).any() else 1.0) + 1e-6
     m2 = np.clip((0.35 - hs / (hn + 1e-6)) / 0.2, 0, 1) * (hn > 0.05 * href)
     m = cv2.GaussianBlur(np.maximum(m, m2), (0, 0), 1.2)
     rng = np.random.default_rng(3)
@@ -56,7 +56,7 @@ def stylize(src, mode='jazz'):
             cv2.line(hatch, (int(xx * 16), y * 16), (int((xx + rng.uniform(-0.8, 0.8)) * 16), (y + ln) * 16), float(rng.uniform(0.55, 1.0)), 1, cv2.LINE_AA, shift=4)
             y += ln + int(rng.integers(2, 9))
     thr = rng.random((H, W)).astype(np.float32) * 0.35
-    hm = np.clip((m - thr) * 2.2, 0, 1) * hatch
+    hm = np.clip((m - thr) * 2.2, 0, 1) * hatch * (1.0 if hatch_on else 0.0)
     ink = np.array([0.11, 0.08, 0.07], np.float32)
     img = img * (1 - 0.0 * m[..., None])
     img = img * (1 - 0.72 * hm[..., None]) + ink * 0.72 * hm[..., None]
@@ -77,3 +77,13 @@ def stylize(src, mode='jazz'):
     idx = P['Object Index'][..., 0] if 'Object Index' in P else (P['Object Index.X'] if 'Object Index.X' in P else None)
     if idx is not None and idx.ndim == 3: idx = idx[..., 0]
     return (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8), (np.rint(idx).astype(np.int32) if idx is not None else None)
+
+def stylize_rgba(src, mode='jazz'):
+    """투명 배경 렌더(film_transparent)용: 스타일 RGB + Combined 알파."""
+    import OpenEXR
+    rgb, _ = stylize(src, mode, hatch_on=False)
+    f = OpenEXR.File(src)
+    a = next(np.asarray(c.pixels, np.float32)[..., 3] for part in f.parts for k, c in part.channels.items() if k == 'ViewLayer.Combined')
+    line = next(np.asarray(c.pixels, np.float32)[..., 3] for part in f.parts for k, c in part.channels.items() if k == 'ViewLayer.Freestyle')
+    a = np.clip(np.maximum(a, line), 0, 1)
+    return np.dstack([rgb, (a * 255 + .5).astype(np.uint8)])
