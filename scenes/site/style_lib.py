@@ -28,7 +28,7 @@ def stylize(src, mode='jazz'):
     # 1) 빛: 원뿔 안(빛이 닿는 곳)은 밝게, 밖은 한 단 어둡고 따뜻하게. 램버트 명암은 쓰지 않는다(평면 색).
     sh = cv2.GaussianBlur(P['Combined_lit_sh'][..., :3].mean(2), (0, 0), 3); ns = cv2.GaussianBlur(P['Combined_lit_nosh'][..., :3].mean(2), (0, 0), 3)
     ref = np.percentile(ns[ns > 0], 50) + 1e-6
-    cone = cv2.GaussianBlur((ns > 0.30 * ref).astype(np.float32), (0, 0), 1.6)
+    cone = cv2.GaussianBlur((ns > 0.60 * ref).astype(np.float32), (0, 0), 1.6)
     lit_raw = (np.clip(sh / (ns + 1e-6), 0, 1) > 0.45) * (ns > 0.08 * ref)
     lit = cv2.GaussianBlur(lit_raw.astype(np.float32), (0, 0), 1.6)
     UNLIT = np.array([0.84, 0.79, 0.71], np.float32)
@@ -45,7 +45,7 @@ def stylize(src, mode='jazz'):
     m = np.clip(cone - cv2.GaussianBlur(((np.clip(sh / (ns + 1e-6), 0, 1) > 0.45)).astype(np.float32), (0, 0), 1.6), 0, 1)
     hs = cv2.GaussianBlur(P['Combined_hatch_sh'][..., :3].mean(2), (0, 0), 2); hn = cv2.GaussianBlur(P['Combined_hatch_nosh'][..., :3].mean(2), (0, 0), 2)
     href = np.percentile(hn[hn > 0], 50) + 1e-6
-    m2 = np.clip((0.6 - hs / (hn + 1e-6)) / 0.3, 0, 1) * (hn > 0.05 * href)
+    m2 = np.clip((0.35 - hs / (hn + 1e-6)) / 0.2, 0, 1) * (hn > 0.05 * href)
     m = cv2.GaussianBlur(np.maximum(m, m2), (0, 0), 1.2)
     rng = np.random.default_rng(3)
     hatch = np.zeros((H, W), np.float32)
@@ -58,7 +58,7 @@ def stylize(src, mode='jazz'):
     thr = rng.random((H, W)).astype(np.float32) * 0.35
     hm = np.clip((m - thr) * 2.2, 0, 1) * hatch
     ink = np.array([0.11, 0.08, 0.07], np.float32)
-    img = img * (1 - 0.10 * m[..., None])
+    img = img * (1 - 0.0 * m[..., None])
     img = img * (1 - 0.72 * hm[..., None]) + ink * 0.72 * hm[..., None]
     # 4) 잉크 선
     a = np.clip(line_a * 1.1, 0, 1)[..., None]

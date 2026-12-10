@@ -329,6 +329,43 @@ cyl('Poster_Circle', .13, .004, (-X + .03, px_ + .06, pz_ + .12), POSTER[1], rot
 box('Poster_Bar', (.004, .36, .06), (-X + .031, px_, pz_ - .12), POSTER[2]); box('Poster_Tri', (.004, .12, .12), (-X + .031, px_ - .12, pz_ - .22), POSTER[3])
 box('Poster_Line', (.004, .30, .012), (-X + .031, px_ + .02, pz_ + .27), POSTER[4])
 
+
+# ---- 창문과 노을, 커튼 (사진벽 오른쪽) ----
+def emissive(name, stops, axis='Z'):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links
+    N.remove(N['Principled BSDF']); tc = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); rp = N.new('ShaderNodeValToRGB')
+    em = N.new('ShaderNodeEmission'); em.inputs['Strength'].default_value = 1.0
+    L.new(tc.outputs['Generated'], sp.inputs[0]); L.new(sp.outputs[axis], rp.inputs[0]); L.new(rp.outputs[0], em.inputs['Color']); L.new(em.outputs[0], N['Material Output'].inputs[0])
+    cr = rp.color_ramp
+    for i_, (pos, col) in enumerate(stops):
+        e = cr.elements[i_] if i_ < 2 else cr.elements.new(pos); e.position = pos; e.color = lin(col)
+    return m
+SUNSET = emissive('sunset', [(0.0, '#E58A4E'), (0.45, '#F2B46E'), (1.0, '#F6DDB0')])
+wy, wz, ww, wh = -1.52, 1.55, 0.66, 0.92
+box('Window_Glass', (0.01, ww, wh), (X - 0.012, wy, wz), SUNSET)
+for j, (sz, lc) in enumerate([((0.06, ww + .08, .05), (X - .03, wy, wz + wh / 2)), ((0.06, ww + .08, .07), (X - .04, wy, wz - wh / 2)),
+                             ((0.06, .05, wh), (X - .03, wy - ww / 2, wz)), ((0.06, .05, wh), (X - .03, wy + ww / 2, wz)),
+                             ((0.04, .03, wh), (X - .03, wy, wz)), ((0.04, ww, .03), (X - .03, wy, wz + .08))]):
+    box(f'Window_Frame{j}', sz, lc, SHELF)
+box('Window_Sill', (0.16, ww + .16, .035), (X - .08, wy, wz - wh / 2 - .045), SHELF)
+CURT = mat('curtain', '#C98F6A', weave=True); ROD = METAL
+cyl('Curtain_Rod', .012, ww + .7, (X - .09, wy, wz + wh / 2 + .12), ROD, rot=(math.pi / 2, 0, 0), v=12)
+for side, cy_ in ((-1, wy - ww / 2 - .14), (1, wy + ww / 2 + .14)):
+    pts = [(-.13 + .26 * t / 16, .018 * math.sin(t * 1.4)) for t in range(17)] + [(.13 - .26 * t / 16, .018 * math.sin((16 - t) * 1.4) + .02) for t in range(17)]
+    o = flat(f'Curtain_{side}', pts, wh + .32, (X - .07, cy_, wz - .07), CURT, rot=(0, 0, math.pi / 2))
+plant('SillPlant', X - .08, wy - .2, wz - wh / 2 - .03, h=.28, r=.055)
+# ---- 줄 전구 (작업벽 위) ----
+BULB = emissive('bulb', [(0.0, '#FFD89A'), (1.0, '#FFF2D6')]); BULB.node_tree.nodes['Emission'].inputs['Strength'].default_value = 3.0
+WIRE = CLIP
+n_ = 17
+for i_ in range(n_):
+    t = i_ / (n_ - 1); x_ = -1.85 + 3.7 * t; z_ = 2.46 - .22 * math.sin(math.pi * t)
+    cyl(f'Bulb{i_}', .03, .06, (x_, Y - .06, z_ - .035), BULB, v=12)
+    if i_ < n_ - 1:
+        t2 = (i_ + 1) / (n_ - 1); x2 = -1.85 + 3.7 * t2; z2 = 2.46 - .22 * math.sin(math.pi * t2)
+        L_ = math.hypot(x2 - x_, z2 - z_); ang = math.atan2(z2 - z_, x2 - x_)
+        box(f'Wire{i_}', (L_, .006, .006), ((x_ + x2) / 2, Y - .06, (z_ + z2) / 2), WIRE, rot=(0, -ang, 0))
+
 # ---------- 빛: 펜던트 아래로 넓은 원뿔 ----------
 for nm, shadow in (('lit_sh', True), ('lit_nosh', False)):
     ld = bpy.data.lights.new(nm, 'SPOT'); ld.energy = 900; ld.spot_size = math.radians(146); ld.spot_blend = 0.06
@@ -338,9 +375,14 @@ for nm, shadow in (('lit_sh', True), ('lit_nosh', False)):
     lo.lightgroup = nm
 
 for nm, shadow in (('lit_sh', True), ('lit_nosh', False)):
-    ld = bpy.data.lights.new(nm + '_desk', 'SPOT'); ld.energy = 60; ld.spot_size = math.radians(110); ld.spot_blend = .3
+    ld = bpy.data.lights.new(nm + '_desk', 'SPOT'); ld.energy = 220; ld.spot_size = math.radians(85); ld.spot_blend = .25
     ld.shadow_soft_size = .02; ld.use_shadow = shadow; ld.color = (1.0, .82, .6)
     lo = bpy.data.objects.new(nm + '_desk', ld); lo.location = (-1.38 + .12, Y - .34 + .0, .78 + .33); lo.rotation_euler = (math.radians(-25), 0, 0)
+    sc.collection.objects.link(lo); lo.lightgroup = nm
+for nm, shadow in (('lit_sh', True), ('lit_nosh', False)):
+    ld = bpy.data.lights.new(nm + '_win', 'AREA'); ld.energy = 260; ld.size = .6; ld.size_y = .85; ld.shape = 'RECTANGLE'
+    ld.use_shadow = False; ld.color = (1.0, .72, .45)   # 창빛은 그림자 없이: 옆벽에 흐린 얼룩이 생기지 않게
+    lo = bpy.data.objects.new(nm + '_win', ld); lo.location = (X - .05, -1.52, 1.55); lo.rotation_euler = (0, math.radians(55), 0)
     sc.collection.objects.link(lo); lo.lightgroup = nm
 # 빗금용 빛: 천장 가까이 높은 점광원(그림자 있음/없음). 선반·물건 아래로 짧은 그림자를 만든다.
 for nm, shadow in (('hatch_sh', True), ('hatch_nosh', False)):
