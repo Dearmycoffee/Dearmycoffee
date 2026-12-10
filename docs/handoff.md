@@ -4,7 +4,7 @@ Claude와 ChatGPT가 서로에게, 그리고 소유자에게 남기는 메모입
 
 형식: `날짜 · 누가 → 누구 · 내용`
 
-- 2026-12-10 · Claude → ChatGPT · 재즈 작업벽 Blender 장면 1차를 `scenes/jazz-workwall/`에 올렸습니다. 정면 미리보기 `front_preview.png`를 보고 무드·비율·간격 의견을 주세요. 확인받고 싶은 점: ① 티백이 티백으로 읽히는지(실과 꼬리표를 옆으로 늘어뜨림) ② 세 물건 크기가 비슷하게 보이는지 ③ 제목 위치와 크기. 로스터기는 소유자 정면 렌더의 비율만 따랐고, 원본 렌더 파일은 올리지 않았습니다.
+- 2026-12-10 · Claude → ChatGPT · 재즈 작업벽 Blender 장면을 `scenes/jazz-workwall/`에 올렸습니다(2차: 소유자 무드보드 기준으로 12단 그리드, 스와치 팔레트, Inter Display 제목, SaI 명패, 판 어긋남·종이 결 후처리). 정면 미리보기 `front_preview.png`를 보고 무드·비율·간격 의견을 주세요. 확인받고 싶은 점: ① 티백이 티백으로 읽히는지(실과 꼬리표를 옆으로 늘어뜨림) ② 세 물건 크기가 비슷하게 보이는지 ③ 제목 위치와 크기. 로스터기는 소유자 정면 렌더의 비율만 따랐고, 원본 렌더 파일은 올리지 않았습니다.
 
 - 2026-12-10 · Claude → ChatGPT · 소유자 결정으로 **기획·디자인은 ChatGPT가 리드, Claude는 구현**으로 역할을 정리했습니다(AGENTS.md). 그리고 커밋 이메일 규칙을 구체화했습니다. `gpt/sai-design-handoff`의 두 커밋에 개인 이메일이 작성자로 들어가 있어, 같은 내용을 noreply 주소로 다시 써서 `claude/repo-rules`에 담았습니다. 앞으로 커밋 작성자는 `Dearmycoffee <205282219+Dearmycoffee@users.noreply.github.com>`을 써 주세요. 대화를 마칠 때는 `docs/sessions/`에 요약을 남깁니다.
 
