@@ -154,6 +154,7 @@ box('Switch_Lever', (0.025, 0.02, 0.04), (-X + 0.03, 1.05, 1.27), CLIP)
 # ================= 물건 (웹에서 누르는 것) =================
 # pass_index: 웹 레이어 번호. 0 = 방(배경)
 ITEMS = {}
+TUBES = []
 def tag(key, objs, idx):
     for o in objs: o.pass_index = idx
     ITEMS[key] = dict(index=idx, objects=[o.name for o in objs])
@@ -237,6 +238,14 @@ def jazz_bench():
         for i, tx in enumerate((-.1, 0, .1)): objs.append(cyl(f'Roaster_Tube{i}', .03, .26, (x + tx, byy, Zb + .33), mat('tube', '#E4ECEA')))
         objs.append(cyl('Roaster_Dial', .05, .01, (x, byy - .115, Zb + .1), DIAL, rot=(math.pi / 2, 0, 0)))
     tag('roaster', objs, 3); grow('roaster', (0.9, byy, Zb))
+    bpy.context.view_layer.update()
+    for i in range(3):
+        bs = [bpy.data.objects[n] for n in ITEMS['roaster']['objects'] if n.startswith(f'Roaster_Bean{i}_')]
+        if not bs: continue
+        ps = [o.matrix_world.translation.copy() for o in bs]; c_ = sum(ps, Vector()) / len(ps)
+        hw = max(abs(p_.x - c_.x) for p_ in ps) + .012; z0_ = min(p_.z for p_ in ps) - .03; z1_ = max(p_.z for p_ in ps) + .015
+        TUBES.append((c_.x, c_.y, hw, z0_, z1_))
+        for o in bs: ITEMS['roaster']['objects'].remove(o.name); bpy.data.objects.remove(o)
 
 def ux_bench():
     UXB = mat('uxbody', '#E9E6DF'); UXS = mat('uxscreen', '#232833'); UXL = mat('uxline', '#3854FF'); UXA = mat('uxacc', '#E8FF35')
@@ -309,6 +318,17 @@ def room_items():
     T.append([flat('Tool6_Bubble', pts, .01, (1.0, yy, 1.2), PAPERW, rot=(math.pi / 2, 0, 0)), box('Tool6_Tail', (.04, .01, .04), (0.95, yy, 1.12), PAPERW, rot=(0, math.radians(45), 0))]
              + [cyl(f'Tool6_Dot{k}', .012, .006, (0.96 + k * .04, yy + .008, 1.2), TEAL, rot=(math.pi / 2, 0, 0), v=10) for k in range(3)])
     for o in [bpy.data.objects['Pegboard']] + by_prefix('PegHole') + [o for objs in T for o in objs]: o.location.z += .12
+    KR = mat('kraft_tag', '#E9D9B8'); INK_ = mat('tag_ink', '#2A211D')
+    def label(nm, txt, loc, size=.03):
+        cu = bpy.data.curves.new(nm, 'FONT'); cu.body = txt; cu.size = size; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.extrude = .0015
+        fo = bpy.data.objects.new(nm, cu); sc.collection.objects.link(fo); fo.location = loc; fo.rotation_euler = (math.pi / 2, 0, math.pi)
+        bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+        me = bpy.data.meshes.new_from_object(fo.evaluated_get(dg)); mo = bpy.data.objects.new(nm + '_M', me); sc.collection.objects.link(mo)
+        mo.matrix_world = fo.matrix_world.copy(); bpy.data.objects.remove(fo); me.materials.append(INK_); return mo
+    for i, (tx_, nm_) in enumerate(zip((-1.0, -0.6, -0.2, 0.22, 0.6, 1.0), ('Rhino', 'Creo', 'Blender', 'Figma', '3D Print', 'AI'))):
+        zt = 1.105; w_ = .05 + .022 * len(nm_)
+        T[i] += [box(f'Tool{i + 1}_Tag', (w_, .004, .05), (tx_, py_ + .016, zt), KR), cyl(f'Tool{i + 1}_TagPin', .006, .006, (tx_, py_ + .02, zt + .03), CLIP, rot=(math.pi / 2, 0, 0), v=8),
+                 label(f'Tool{i + 1}_TagText', nm_, (tx_, py_ + .0195, zt - .002))]
     for i, objs in enumerate(T): tag(f'tool_{i + 1}', objs, 14 + i)
     # 샘플 로스터 (로스팅 역량)
     rx_, rz_ = -1.22, .86
@@ -414,7 +434,7 @@ for side, cy_ in ((-1, wy - ww / 2 - .14), (1, wy + ww / 2 + .14)):
 plant('SillPlant', X - .08, wy - .2, wz - wh / 2 - .03, h=.28, r=.055)
 tag('curtain_l', [bpy.data.objects['Curtain_-1']], 30); tag('curtain_r', [bpy.data.objects['Curtain_1']], 31)
 # ---- 줄 전구 (작업벽 위) ----
-BULB = emissive('bulb', [(0.0, '#FFD89A'), (1.0, '#FFF2D6')]); BULB.node_tree.nodes['Emission'].inputs['Strength'].default_value = 3.0
+BULB = emissive('bulb', [(0.0, '#FFB024'), (1.0, '#FFD66A')]); BULB.node_tree.nodes['Emission'].inputs['Strength'].default_value = 6.0
 WIRE = CLIP
 n_ = 17
 for i_ in range(n_):
@@ -592,7 +612,13 @@ for name in SHOTS:
     c_ = world_to_camera_view(sc, cam, Vector((1.75, -Y + .04, 2.05))); e_ = world_to_camera_view(sc, cam, Vector((1.75 + .15, -Y + .04, 2.05)))
     W_, H_ = sc.render.resolution_x, sc.render.resolution_y
     if 0 < c_.x < 1 and 0 < c_.y < 1 and c_.z > 0:
-        anim[name] = {'clock': [c_.x * W_, (1 - c_.y) * H_, abs(e_.x - c_.x) * W_, abs(e_.y - c_.y) * H_ + 0.0]}
+        anim.setdefault(name, {})['clock'] = [c_.x * W_, (1 - c_.y) * H_, abs(e_.x - c_.x) * W_, abs(e_.y - c_.y) * H_ + 0.0]
+    tl = []
+    for (tx, ty, hw, z0_, z1_) in TUBES:
+        q = [world_to_camera_view(sc, cam, Vector((tx + dx, ty, zz))) for dx in (-hw, hw) for zz in (z0_, z1_)]
+        if all(0 < v.x < 1 and 0 < v.y < 1 and v.z > 0 for v in q):
+            tl.append([min(v.x for v in q) * W_, (1 - max(v.y for v in q)) * H_, max(v.x for v in q) * W_, (1 - min(v.y for v in q)) * H_])
+    if tl: anim.setdefault(name, {})['tubes'] = tl
 json.dump(anim, open(f'{OUT}/anim.json', 'w'))
 bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/sai_room_styled.blend')
 print('done')

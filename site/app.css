@@ -1,7 +1,7 @@
 /* SaI 방: 그림은 Blender 레이어(assets/walls), 여기서는 배치·전환·상호작용만 다룬다. */
 :root{
  --bar-h:56px;--nav-h:60px;--slide-ms:520ms;--fade-ms:600ms;
- --jazz-bg:#E9E1CF;--jazz-ink:#1A1110;--jazz-soft:#5b4a40;--jazz-line:#341D1C;--jazz-accent:#732210;--jazz-teal:#196271;
+ --jazz-bg:#E8D9BE;--jazz-ink:#1A1110;--jazz-soft:#5b4a40;--jazz-line:#341D1C;--jazz-accent:#732210;--jazz-teal:#196271;
  --ux-bg:#0B0C0F;--ux-ink:#E9ECF5;--ux-soft:#8a91a8;--ux-line:#3854FF;--ux-accent:#E8FF35;
 }
 body{margin:0;min-height:100dvh;overflow:hidden;font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;
@@ -35,7 +35,8 @@ body[data-mode=ux] .bulb{background:transparent;box-shadow:0 0 0 2px var(--line)
  .set.is-entering{transition:none}.snd .wave i{animation:none!important;height:8px}}
 
 /* 무대: 벽 네 면이 가로로 이어진 띠, 한 번에 한 면 */
-.stage{position:fixed;left:0;right:0;top:var(--bar-h);bottom:var(--nav-h);overflow:hidden;touch-action:pan-y}
+.stage{position:fixed;left:0;right:0;top:var(--bar-h);bottom:var(--nav-h);overflow:hidden;touch-action:pan-y;transition:background var(--fade-ms)}
+body[data-mode=jazz] .stage{background:radial-gradient(ellipse at 50% 40%,#5a3c22,#24180f 75%)}
 .track{display:flex;height:100%;width:400%;transform:translateX(calc(var(--at,0) * -25%));transition:transform var(--slide-ms) cubic-bezier(.65,0,.25,1)}
 .wall{width:25%;height:100%;position:relative}
 .scroller{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;display:grid;place-items:center;overscroll-behavior-x:contain}
@@ -50,8 +51,13 @@ body[data-mode=ux] .bulb{background:transparent;box-shadow:0 0 0 2px var(--line)
 .set img.layer.is-hot{transform:translateY(-8px);filter:drop-shadow(0 6px 0 rgba(26,17,16,.18))}
 .set > svg:last-child{position:absolute;inset:0;width:100%;height:100%}
 /* 조명 일렁임: 빛 층은 밝아지고, 빗금(그림자) 층은 옅어지며 조금 비켜 간다 */
-.set img.fx-light{mix-blend-mode:soft-light;opacity:calc(.35 + var(--flick,.5) * .45)}
-.set img.fx-hatch{opacity:calc(1 - var(--flick,.5) * .28);transform:translate(calc(var(--flick,.5) * 2.5px - 1.2px),calc(var(--flick,.5) * 1.2px))}
+.set img.fx-light{mix-blend-mode:soft-light;opacity:.5;animation:lightBreath 11s ease-in-out infinite}
+.set img.fx-hatch{animation:shadeBreath 11s ease-in-out infinite}
+/* 백열등처럼 느리고 불규칙하게: 빛이 차오르면 그림자는 아주 조금 옅어진다 */
+@keyframes lightBreath{0%,100%{opacity:.46}17%{opacity:.58}29%{opacity:.5}46%{opacity:.66}58%{opacity:.55}74%{opacity:.62}88%{opacity:.5}}
+@keyframes shadeBreath{0%,100%{opacity:1}17%{opacity:.93}29%{opacity:.98}46%{opacity:.88}58%{opacity:.95}74%{opacity:.91}88%{opacity:.98}}
+.set canvas.beans{position:absolute;pointer-events:none;transition:transform .28s cubic-bezier(.3,1.6,.5,1)}
+.set img.layer[data-key="roaster"].is-hot ~ canvas.beans{transform:translateY(-8px)}
 /* 커튼: 열린 창으로 바람이 들어와 살랑 */
 .set img.curtain{transform-origin:50% 0;animation:sway 5.5s ease-in-out infinite}
 .set img.curtain[data-key="curtain_r"]{animation-duration:6.3s;animation-delay:-2s}
@@ -166,7 +172,7 @@ body[data-mode=ux] .note-close,body[data-mode=ux] .note-nav button{background:rg
  .set.is-entering{transition:none}
  :root{--slide-ms:1ms;--fade-ms:1ms}
  .set img.layer{transition:none}
- .set img.curtain,.set[data-mode="ux"] img.layer{animation:none}
+ .set img.curtain,.set[data-mode="ux"] img.layer,.set img.fx{animation:none}
  .wall.is-near .canvas{transition:none}
  body.is-reading .wall.is-at .canvas{transform:scale(var(--s))}
 }
@@ -193,3 +199,9 @@ body[data-mode=ux] .note-close,body[data-mode=ux] .note-nav button{background:rg
 .intro-go:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 #732210}
 .intro-skip{min-height:48px;padding:0 16px;border:0;background:transparent;color:#1A1110;font-size:14px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.intro{display:none}}
+
+/* 툴 이름표 */
+.set .ttag{position:absolute;transform:translateX(-50%);pointer-events:none;font:700 11px/16px "IBM Plex Sans KR",system-ui,sans-serif;letter-spacing:.01em;
+ padding:0 6px;background:#EAD6AE;color:#2A1D16;border:1.5px solid #2A1D16;border-radius:2px;white-space:nowrap;box-shadow:0 1px 0 rgba(42,29,22,.25);transition:transform .28s cubic-bezier(.3,1.6,.5,1)}
+.set .ttag::before{content:"";position:absolute;left:50%;top:-5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#2A1D16}
+.set[data-mode="ux"] .ttag{background:#0B0C0F;color:#E8FF35;border-color:#3854FF}.set[data-mode="ux"] .ttag::before{background:#3854FF}

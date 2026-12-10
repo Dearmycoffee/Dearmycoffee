@@ -39,10 +39,16 @@ function layerSet(m,wall){
   return `<img class="layer${items[k].anim?' '+items[k].anim:''}" data-key="${k}" src="${src}" alt="" width="${w}" height="${h}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" decoding="async">`};
  const hits=keys.filter(k=>!items[k].anim).map(k=>{const info=itemInfo(m,wall,k);
   return `<a class="hit" role="button" tabindex="-1" data-key="${k}" data-mode="${m}" data-wall="${wall}" aria-label="${esc(info.label)}">${items[k].poly.map(p=>`<polygon points="${p.map(q=>q.join(',')).join(' ')}"/>`).join('')}</a>`}).join('');
- return `<div class="set" data-mode="${m}"><img src="assets/room/${m}/${view}_base.webp" alt="" width="${W}" height="${H}" style="left:0;top:0;width:${W}px;height:${H}px">${m==='jazz'?fx(view):''}${keys.map(img).join('')}${clock(view)}
+ return `<div class="set" data-mode="${m}"><img src="assets/room/${m}/${view}_base.webp" alt="" width="${W}" height="${H}" style="left:0;top:0;width:${W}px;height:${H}px">${m==='jazz'?fx(view):''}${keys.map(img).join('')}${m==='jazz'?beans(view):''}${clock(view)}${ttags(m,wall,items)}
   <svg viewBox="0 0 ${W} ${H}" aria-label="${esc(walls.find(w=>w.id===wall).name)} 물건">${hits}</svg></div>`;
 }
 function fx(view){const im=n=>`<img class="fx fx-${n}" src="assets/room/jazz/${view}_${n}.webp" alt="" width="${W}" height="${H}" style="left:0;top:0;width:${W}px;height:${H}px" decoding="async">`;return im('light')+im('hatch')}
+/* 툴 이름표: 글자는 화면에서 또렷하게 (렌더 속 이름표 위에 겹친다) */
+const TOOLN=['Rhino','Creo','Blender','Figma','3D Print','AI'];
+function ttags(m,wall,items){return TOOLN.map((n,i)=>{const it=items['tool_'+(i+1)];if(!it)return'';const [x,y,w,h]=it.box;
+ return `<span class="ttag" data-for="tool_${i+1}" style="left:${x+w/2}px;top:${y+h-17}px">${n}</span>`}).join('')}
+function beans(view){const t=L.tubes?.[view];if(!t)return'';const x0=Math.min(...t.map(r=>r[0]))-4,y0=Math.min(...t.map(r=>r[1]))-4,x1=Math.max(...t.map(r=>r[2]))+4,y1=Math.max(...t.map(r=>r[3]))+4;
+ return `<canvas class="beans" data-tubes='${JSON.stringify(t.map(r=>[r[0]-x0,r[1]-y0,r[2]-x0,r[3]-y0]))}' style="left:${x0}px;top:${y0}px;width:${x1-x0}px;height:${y1-y0}px" aria-hidden="true"></canvas>`}
 function clock(view){const c=L.clock?.[view];if(!c)return'';const [x,y,rx,dy,R]=c,r=R||rx,pad=r*1.2;
  /* 옆벽 시계는 비스듬히 보이므로 바늘판을 같은 각도로 눌러 붙인다 */
  const mtx=`matrix(${rx/r},${dy/r},0,1,${x-x*rx/r},${-x*dy/r})`;
@@ -50,7 +56,7 @@ function clock(view){const c=L.clock?.[view];if(!c)return'';const [x,y,rx,dy,R]=
   <line class="h" x1="${x}" y1="${y+r*.08}" x2="${x}" y2="${y-r*.45}"/><line class="m" x1="${x}" y1="${y+r*.1}" x2="${x}" y2="${y-r*.7}"/><line class="s" x1="${x}" y1="${y+r*.18}" x2="${x}" y2="${y-r*.78}"/><circle cx="${x}" cy="${y}" r="${r*.06}"/></g></svg>`}
 function hot(h,on){
  const set=h.closest('.set'),img=set.querySelector(`img.layer[data-key="${h.dataset.key}"]`);
- img&&img.classList.toggle('is-hot',on);
+ img&&img.classList.toggle('is-hot',on);set.querySelector(`.ttag[data-for="${h.dataset.key}"]`)?.style.setProperty('transform',on?'translate(-50%,-8px)':'');
  if(!on){tip.classList.remove('is-on');return}
  const d=tipData(h.dataset.mode,h.dataset.wall,h.dataset.key,itemInfo(h.dataset.mode,h.dataset.wall,h.dataset.key));
  $('#tipK').textContent=d.k;$('#tipT').textContent=d.t;$('#tipS').textContent=d.s||'';$('#tipA').textContent=d.a||'';
@@ -135,9 +141,20 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&body.classList.contains('is-
   c.querySelector('.s').setAttribute('transform',`rotate(${s*6} ${x} ${y})`)});
  setTimeout(tickClock,1000-d.getMilliseconds())})();
 
-/* 조명 일렁임: 빛이 살짝 세지면 그림자 빗금은 옅어지고 조금 비켜 간다 (커피 모드만) */
-(()=>{if(reduce)return;let last=0;const n=t=>.5*Math.sin(t/1700)+.3*Math.sin(t/610+1.3)+.2*Math.sin(t/233+2.1);
- (function loop(t){if(t-last>50&&mode==='jazz'){last=t;const f=Math.max(0,Math.min(1,.5+.5*n(t)));body.style.setProperty('--flick',f.toFixed(3))}requestAnimationFrame(loop)})(0)})();
+/* 로스터 관 속 원두: 뜨거운 바람에 떠올라 가운데로 솟고 가장자리로 떨어진다 (커피 모드, 보이는 벽만) */
+(()=>{if(reduce)return;const K=3,rnd=Math.random;let cvs=[];
+ const setup=()=>{cvs=$$('canvas.beans').map(c=>{const t=JSON.parse(c.dataset.tubes),w=parseFloat(c.style.width),h=parseFloat(c.style.height);
+  c.width=w*K;c.height=h*K;return{c,ctx:c.getContext('2d'),t,bs:t.map(()=>Array.from({length:14},()=>({a:rnd()*6.28,s:.9+rnd()*.5,r:.75+rnd()*.25,j:rnd()*6.28,rot:rnd()*6.28})))}})};
+ (function loop(now){requestAnimationFrame(loop);if(mode!=='jazz')return;if(!cvs.length){if($('canvas.beans'))setup();else return}
+  for(const o of cvs){if(!o.c.closest('.wall.is-at')||!o.c.closest('.set.is-on'))continue;const {ctx,t}=o;ctx.setTransform(K,0,0,K,0,0);ctx.clearRect(0,0,o.c.width,o.c.height);
+   t.forEach(([x0,y0,x1,y1],i)=>{const cx=(x0+x1)/2,hw=(x1-x0)/2,hh=(y1-y0)/2,cy=(y0+y1)/2,br=Math.max(1.8,hw*.42);
+    ctx.save();ctx.beginPath();ctx.rect(x0,y0,x1-x0,y1-y0);ctx.clip();
+    for(const b of o.bs[i]){b.a+=.028*b.s;b.rot+=.12*b.s;const u=Math.sin(b.a),v=Math.cos(b.a);
+     const x=cx+u*hw*.62*b.r+Math.sin(now/170+b.j)*.4,y=cy+v*hh*.72*b.r*(v>0?1:.85)+Math.sin(now/230+b.j)*.6;
+     ctx.save();ctx.translate(x,y);ctx.rotate(b.rot);ctx.fillStyle='#4a2a17';ctx.beginPath();ctx.ellipse(0,0,br,br*.72,0,0,6.283);ctx.fill();
+     ctx.strokeStyle='rgba(240,200,150,.55)';ctx.lineWidth=.35;ctx.beginPath();ctx.moveTo(-br*.6,0);ctx.quadraticCurveTo(0,br*.2,br*.6,0);ctx.stroke();ctx.restore()}
+    ctx.restore()})}})(0);
+})();
 
 /* 빛 속 먼지: 펜던트 아래 원뿔 안에서만 천천히 떠다닌다 (모션 줄이기면 끔) */
 (()=>{

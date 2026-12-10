@@ -32,8 +32,15 @@ def stylize(src, mode='jazz', hatch_on=True):
     cone = cv2.GaussianBlur((ns > 0.60 * ref).astype(np.float32), (0, 0), 1.6)
     lit_raw = (np.clip(sh / (ns + 1e-6), 0, 1) > 0.45) * (ns > 0.08 * ref)
     lit = cv2.GaussianBlur(lit_raw.astype(np.float32), (0, 0), 1.6)
-    UNLIT = np.array([0.84, 0.79, 0.71], np.float32)
-    shade = UNLIT + (1 - UNLIT) * lit[..., None]
+    if mode == 'jazz':   # 백열등 밤 카페 조도: 빛 밖은 어두운 호박색, 빛 안은 크림빛 주황
+        UNLIT = np.array([0.42, 0.27, 0.14], np.float32); LIT = np.array([1.06, 0.82, 0.50], np.float32)
+    else:
+        UNLIT = np.array([0.84, 0.79, 0.71], np.float32); LIT = np.ones(3, np.float32)
+    shade = UNLIT + (LIT - UNLIT) * lit[..., None]
+    if mode == 'jazz':   # 램프에서 멀어질수록 어두운 호박색으로 (부드러운 감쇠)
+        hi = np.percentile(ns[ns > 0], 92) if (ns > 0).any() else 1.0
+        g = np.clip(cv2.GaussianBlur(ns, (0, 0), 25) / (hi + 1e-6), 0, 1) ** .8
+        shade = UNLIT + (LIT - UNLIT) * (g * (.45 + .55 * lit))[..., None]
     shade *= (1 - 0.07 * np.clip((0.85 - cv2.GaussianBlur(ao, (0, 0), 2)) / 0.4, 0, 1))[..., None]   # 접점만 살짝
     img = col * shade
     empty = (col.sum(2) < 1e-5) & (emit.sum(2) < 1e-5)
@@ -74,6 +81,14 @@ def stylize(src, mode='jazz', hatch_on=True):
     paper = 1 + fine + mott + fib
     img = np.clip(img * paper[..., None], 0, 1)
     img[..., 2] *= 0.985                      # 살짝 따뜻하게
+    if mode == 'jazz':
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        r = np.sqrt(((xx - W / 2) / (W * .62)) ** 2 + ((yy - H * .42) / (H * .7)) ** 2)
+        vig = np.clip(1 - .5 * np.clip(r - .4, 0, 1) ** 1.3, 0, 1)
+        img = img * (vig[..., None] * np.array([1.0, .97, .92], np.float32))
+        bloom = cv2.GaussianBlur(emit, (0, 0), 22) * np.array([1.0, .72, .32], np.float32)
+        img = np.clip(img + bloom * .9, 0, 1)
+        img = np.power(np.clip(img, 0, 1), np.array([.96, 1.05, 1.22], np.float32))   # 백열 색온도
 
     if mode == 'ux': img = to_ux(img, col, P, m, hm, a, empty)
     idx = P['Object Index'][..., 0] if 'Object Index' in P else (P['Object Index.X'] if 'Object Index.X' in P else None)
