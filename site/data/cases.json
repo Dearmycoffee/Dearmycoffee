@@ -1,431 +1,431 @@
 {
-  "_설명": "아카이브 사례 데이터. 사례 하나가 노트 한 권이다. 빈 문자열은 화면에 자리 표시로 나온다. example: true는 내용이 아직 비어 있다는 표시다. 공개해도 된다고 확인한 내용만 넣는다. mode는 이 사례가 놓인 모드(jazz 커피 / ux)다.",
-  "cases": [
+ "_설명": "아카이브 사례 데이터. 사례 하나가 노트 한 권이다. 빈 문자열은 화면에 자리 표시로 나온다. example: true는 내용이 아직 비어 있다는 표시다. 공개해도 된다고 확인한 내용만 넣는다. mode는 이 사례가 놓인 모드(jazz 커피 / ux)다.",
+ "cases": [
+  {
+   "id": "roastoa",
+   "example": false,
+   "mode": "jazz",
+   "no": "01",
+   "title": "ROASTOA",
+   "category": "제품 디자인 · 개인 프로젝트",
+   "oneLiner": "카페에서 손님이 원두가 볶이는 모습을 볼 수 있도록, 유리 챔버 세 개를 건축의 파사드처럼 드러낸 탁상형 유동층 로스터.",
+   "meta": [
     {
-      "id": "roastoa",
-      "example": false,
-      "mode": "jazz",
-      "no": "01",
-      "title": "ROASTOA",
-      "category": "제품 디자인 · 개인 프로젝트",
-      "oneLiner": "카페에서 손님이 원두가 볶이는 모습을 볼 수 있도록, 유리 챔버 세 개를 건축의 파사드처럼 드러낸 탁상형 유동층 로스터.",
-      "meta": [
-        {
-          "label": "기간",
-          "value": "2026.03 – 2026.11"
-        },
-        {
-          "label": "역할",
-          "value": "기획 · 형태 · CMF · 목업 · 영상 · 전시"
-        },
-        {
-          "label": "함께한 사람",
-          "value": "혼자 (AI 도구와 협업)"
-        }
-      ],
-      "hero": {
-        "src": "",
-        "alt": "",
-        "caption": ""
-      },
-      "memo": "로스터기를 손님 쪽으로 돌려 세우기",
-      "why": "로스터기는 1800년대의 개념과 형태가 지금도 쓰이는, 작업자를 위한 B2B 기계에 머물러 있어요. 매장의 첫인상을 만드는 입면(파사드)처럼, 로스터기가 손님이 있는 공간에서 새로운 경험을 줄 수는 없을까 하는 질문에서 시작했습니다. 대상은 로스팅과 카페 운영을 함께 하는 사장님입니다.",
-      "role": "팀 없이 혼자 진행한 졸업 프로젝트입니다. 기획부터 형태 개발, 몸체 모델링, 색·재질·마감, 목업 사양과 업체 견적, 제품 영상, 전시 부스까지 맡았고, 단계마다 AI 도구를 함께 썼습니다.",
-      "process": [
-        {
-          "title": "기획",
-          "text": "인터뷰 3건, 경쟁 제품 11종 조사, 고객 유형 4가지와 저니맵을 거쳐 초기 스펙을 250 g × 3 챔버로 정했습니다.",
-          "image": {
-            "src": "",
-            "alt": ""
-          }
-        },
-        {
-          "title": "형태 탐색 45안",
-          "text": "형태안 R1–R45를 그리며 내부 구조를 잡고, 공기 흐름을 유동 해석으로 확인했습니다.",
-          "image": null
-        },
-        {
-          "title": "탁상형으로 전면 재설계",
-          "text": "9월 피드백 뒤 폼팩터를 처음부터 다시 잡았습니다. 몸체 600 × 250 mm, 챔버 Ø100 × 400 mm 세 개, 전체 높이 920 mm의 탁상형으로 확정했습니다.",
-          "image": null
-        },
-        {
-          "title": "마감과 전시",
-          "text": "10월에 화이트 무광 CMF, 목업, 제품 영상, 도록 렌더, 전시 부스를 마무리했습니다.",
-          "image": null
-        }
-      ],
-      "results": [
-        {
-          "value": "3 챔버",
-          "label": "유리 챔버 Ø100 × 400 mm"
-        },
-        {
-          "value": "45안",
-          "label": "형태 탐색 R1–R45"
-        },
-        {
-          "value": "11종",
-          "label": "경쟁 제품 조사"
-        }
-      ],
-      "after": "",
-      "links": [
-        {
-          "label": "",
-          "href": ""
-        }
-      ]
+     "label": "기간",
+     "value": "2026.03 – 2026.11"
     },
     {
-      "id": "greenbean-cobuy",
-      "example": false,
-      "mode": "jazz",
-      "no": "02",
-      "title": "생두 공동구매",
-      "category": "캡스톤 · 생두 소싱",
-      "oneLiner": "소규모 로스터리를 위한, 커핑 데이터를 공개하는 생두 공동구매 플랫폼. 실제 과테말라 생두로 10일간 공동구매를 운영했습니다.",
-      "meta": [
-        {
-          "label": "기간",
-          "value": "2025.03 – 2025.12"
-        },
-        {
-          "label": "역할",
-          "value": "6인 팀 팀장 · 생두 수입사 영업"
-        },
-        {
-          "label": "함께한 사람",
-          "value": "팀원 5명 (기획 · 브랜드 · 마케팅 · 경영지원 · 콘텐츠)"
-        }
-      ],
-      "hero": {
-        "src": "",
-        "alt": "",
-        "caption": ""
-      },
-      "memo": "실무자를 더 만나고, 발로 뛰기",
-      "why": "소규모 로스터리는 도매 최소 물량(100 kg~)이 부담스럽고 생두 정보도 부족합니다. 공급사는 자사몰 밖의 판매 채널이 좁습니다. 비공식 공동구매는 거래 보증 없이 인맥에 기대고 있었습니다.",
-      "role": "팀장이자 최종 결정자로 방향을 정하고, 생두 수입사 영업을 맡았습니다. 수입사 5곳을 산지·규모·접근성 기준으로 비교해 영업 대상을 고르고, 최소 구매량·할인가·소분·배송 조건을 협상했습니다.",
-      "process": [
-        {
-          "title": "홈카페 사용자 탐색",
-          "text": "1학기에는 원두를 고르기 어려운 홈카페 사용자를 4단계 페르소나로 나눠 살폈고, 로스터리 35곳을 직접 만났습니다.",
-          "image": {
-            "src": "",
-            "alt": ""
-          }
-        },
-        {
-          "title": "B2B로 방향 전환",
-          "text": "소매·도매 할인가 차이(약 20%)와 생두 수입 물가 급등을 근거로, 로스터리를 고객으로 하는 생두 공동구매로 바꿨습니다.",
-          "image": null
-        },
-        {
-          "title": "신뢰 장치 설계",
-          "text": "구매에 필요한 항목만 남긴 가벼운 커핑 리뷰를 공개하고, 최소 인원에 못 미치면 자동 환불되는 에스크로 결제를 붙였습니다.",
-          "image": null
-        },
-        {
-          "title": "MVP 공동구매",
-          "text": "수입사와 조건을 맞춰 과테말라 생두로 10일간 공동구매를 열고, 커핑 이벤트로 마감을 알렸습니다.",
-          "image": null
-        }
-      ],
-      "results": [
-        {
-          "value": "20곳",
-          "label": "참여 로스터리"
-        },
-        {
-          "value": "185 kg",
-          "label": "과테말라 생두 거래"
-        },
-        {
-          "value": "50%",
-          "label": "구매 전환율"
-        }
-      ],
-      "after": "",
-      "links": [
-        {
-          "label": "",
-          "href": ""
-        }
-      ]
+     "label": "역할",
+     "value": "기획 · 형태 · CMF · 목업 · 영상 · 전시"
     },
     {
-      "id": "tea-branding",
-      "example": false,
-      "mode": "jazz",
-      "no": "03",
-      "title": "홍차 브랜딩",
-      "category": "브랜딩 · 차",
-      "oneLiner": "",
-      "meta": [
-        {
-          "label": "기간",
-          "value": ""
-        },
-        {
-          "label": "역할",
-          "value": ""
-        },
-        {
-          "label": "함께한 사람",
-          "value": ""
-        }
-      ],
-      "hero": {
-        "src": "",
-        "alt": "",
-        "caption": ""
-      },
-      "memo": "",
-      "why": "",
-      "role": "",
-      "process": [
-        {
-          "title": "",
-          "text": "",
-          "image": {
-            "src": "",
-            "alt": ""
-          }
-        },
-        {
-          "title": "",
-          "text": "",
-          "image": null
-        },
-        {
-          "title": "",
-          "text": "",
-          "image": null
-        }
-      ],
-      "results": [
-        {
-          "value": "",
-          "label": ""
-        },
-        {
-          "value": "",
-          "label": ""
-        }
-      ],
-      "after": "",
-      "links": [
-        {
-          "label": "",
-          "href": ""
-        }
-      ]
-    },
-    {
-      "id": "mobility-ux",
-      "example": false,
-      "mode": "ux",
-      "no": "04",
-      "title": "모빌리티 UX",
-      "category": "산학과제 · UX",
-      "oneLiner": "",
-      "meta": [
-        {
-          "label": "기간",
-          "value": "2026"
-        },
-        {
-          "label": "역할",
-          "value": ""
-        },
-        {
-          "label": "함께한 사람",
-          "value": ""
-        }
-      ],
-      "hero": {
-        "src": "",
-        "alt": "",
-        "caption": ""
-      },
-      "memo": "",
-      "why": "",
-      "role": "",
-      "process": [
-        {
-          "title": "",
-          "text": "",
-          "image": {
-            "src": "",
-            "alt": ""
-          }
-        },
-        {
-          "title": "",
-          "text": "",
-          "image": null
-        },
-        {
-          "title": "",
-          "text": "",
-          "image": null
-        }
-      ],
-      "results": [
-        {
-          "value": "",
-          "label": ""
-        },
-        {
-          "value": "",
-          "label": ""
-        }
-      ],
-      "after": "",
-      "links": [
-        {
-          "label": "",
-          "href": ""
-        }
-      ]
-    },
-    {
-      "id": "ux-prototype",
-      "example": true,
-      "mode": "ux",
-      "no": "05",
-      "title": "UX 프로토타입",
-      "category": "UX · 프로토타입",
-      "oneLiner": "",
-      "meta": [
-        {
-          "label": "기간",
-          "value": ""
-        },
-        {
-          "label": "역할",
-          "value": ""
-        },
-        {
-          "label": "함께한 사람",
-          "value": ""
-        }
-      ],
-      "hero": {
-        "src": "",
-        "alt": "",
-        "caption": ""
-      },
-      "memo": "",
-      "why": "",
-      "role": "",
-      "process": [
-        {
-          "title": "",
-          "text": "",
-          "image": {
-            "src": "",
-            "alt": ""
-          }
-        },
-        {
-          "title": "",
-          "text": "",
-          "image": null
-        },
-        {
-          "title": "",
-          "text": "",
-          "image": null
-        }
-      ],
-      "results": [
-        {
-          "value": "",
-          "label": ""
-        },
-        {
-          "value": "",
-          "label": ""
-        }
-      ],
-      "after": "",
-      "links": [
-        {
-          "label": "",
-          "href": ""
-        }
-      ]
-    },
-    {
-      "id": "ux-research",
-      "example": true,
-      "mode": "ux",
-      "no": "06",
-      "title": "사용자 리서치",
-      "category": "UX · 리서치",
-      "oneLiner": "",
-      "meta": [
-        {
-          "label": "기간",
-          "value": ""
-        },
-        {
-          "label": "역할",
-          "value": ""
-        },
-        {
-          "label": "함께한 사람",
-          "value": ""
-        }
-      ],
-      "hero": {
-        "src": "",
-        "alt": "",
-        "caption": ""
-      },
-      "memo": "",
-      "why": "",
-      "role": "",
-      "process": [
-        {
-          "title": "",
-          "text": "",
-          "image": {
-            "src": "",
-            "alt": ""
-          }
-        },
-        {
-          "title": "",
-          "text": "",
-          "image": null
-        },
-        {
-          "title": "",
-          "text": "",
-          "image": null
-        }
-      ],
-      "results": [
-        {
-          "value": "",
-          "label": ""
-        },
-        {
-          "value": "",
-          "label": ""
-        }
-      ],
-      "after": "",
-      "links": [
-        {
-          "label": "",
-          "href": ""
-        }
-      ]
+     "label": "함께한 사람",
+     "value": "혼자 (AI 도구와 협업)"
     }
-  ]
+   ],
+   "hero": {
+    "src": "",
+    "alt": "",
+    "caption": ""
+   },
+   "memo": "로스터기를 손님 쪽으로 돌려 세우기",
+   "why": "로스터기는 1800년대의 개념과 형태가 지금도 쓰이는, 작업자를 위한 B2B 기계에 머물러 있어요. 매장의 첫인상을 만드는 입면(파사드)처럼, 로스터기가 손님이 있는 공간에서 새로운 경험을 줄 수는 없을까 하는 질문에서 시작했습니다. 대상은 로스팅과 카페 운영을 함께 하는 사장님입니다.",
+   "role": "팀 없이 혼자 진행한 졸업 프로젝트입니다. 기획부터 형태 개발, 몸체 모델링, 색·재질·마감, 목업 사양과 업체 견적, 제품 영상, 전시 부스까지 맡았고, 단계마다 AI 도구를 함께 썼습니다.",
+   "process": [
+    {
+     "title": "기획",
+     "text": "인터뷰 3건, 경쟁 제품 11종 조사, 고객 유형 4가지와 저니맵을 거쳐 초기 스펙을 250 g × 3 챔버로 정했습니다.",
+     "image": {
+      "src": "",
+      "alt": ""
+     }
+    },
+    {
+     "title": "형태 탐색 45안",
+     "text": "형태안 R1–R45를 그리며 내부 구조를 잡고, 공기 흐름을 유동 해석으로 확인했습니다.",
+     "image": null
+    },
+    {
+     "title": "탁상형으로 전면 재설계",
+     "text": "9월 피드백 뒤 폼팩터를 처음부터 다시 잡았습니다. 몸체 600 × 250 mm, 챔버 Ø100 × 400 mm 세 개, 전체 높이 920 mm의 탁상형으로 확정했습니다.",
+     "image": null
+    },
+    {
+     "title": "마감과 전시",
+     "text": "10월에 화이트 무광 CMF, 목업, 제품 영상, 도록 렌더, 전시 부스를 마무리했습니다.",
+     "image": null
+    }
+   ],
+   "results": [
+    {
+     "value": "3 챔버",
+     "label": "유리 챔버 Ø100 × 400 mm"
+    },
+    {
+     "value": "45안",
+     "label": "형태 탐색 R1–R45"
+    },
+    {
+     "value": "11종",
+     "label": "경쟁 제품 조사"
+    }
+   ],
+   "after": "",
+   "links": [
+    {
+     "label": "",
+     "href": ""
+    }
+   ]
+  },
+  {
+   "id": "greenbean-cobuy",
+   "example": false,
+   "mode": "jazz",
+   "no": "02",
+   "title": "생두 공동구매",
+   "category": "캡스톤 · 생두 소싱",
+   "oneLiner": "소규모 로스터리를 위한, 커핑 데이터를 공개하는 생두 공동구매 플랫폼. 실제 과테말라 생두로 10일간 공동구매를 운영했습니다.",
+   "meta": [
+    {
+     "label": "기간",
+     "value": "2025.03 – 2025.12"
+    },
+    {
+     "label": "역할",
+     "value": "6인 팀 팀장 · 생두 수입사 영업"
+    },
+    {
+     "label": "함께한 사람",
+     "value": "팀원 5명 (기획 · 브랜드 · 마케팅 · 경영지원 · 콘텐츠)"
+    }
+   ],
+   "hero": {
+    "src": "",
+    "alt": "",
+    "caption": ""
+   },
+   "memo": "실무자를 더 만나고, 발로 뛰기",
+   "why": "소규모 로스터리는 도매 최소 물량(100 kg~)이 부담스럽고 생두 정보도 부족합니다. 공급사는 자사몰 밖의 판매 채널이 좁습니다. 비공식 공동구매는 거래 보증 없이 인맥에 기대고 있었습니다.",
+   "role": "팀장이자 최종 결정자로 방향을 정하고, 생두 수입사 영업을 맡았습니다. 수입사 5곳을 산지·규모·접근성 기준으로 비교해 영업 대상을 고르고, 최소 구매량·할인가·소분·배송 조건을 협상했습니다.",
+   "process": [
+    {
+     "title": "홈카페 사용자 탐색",
+     "text": "1학기에는 원두를 고르기 어려운 홈카페 사용자를 4단계 페르소나로 나눠 살폈고, 로스터리 35곳을 직접 만났습니다.",
+     "image": {
+      "src": "",
+      "alt": ""
+     }
+    },
+    {
+     "title": "B2B로 방향 전환",
+     "text": "소매·도매 할인가 차이(약 20%)와 생두 수입 물가 급등을 근거로, 로스터리를 고객으로 하는 생두 공동구매로 바꿨습니다.",
+     "image": null
+    },
+    {
+     "title": "신뢰 장치 설계",
+     "text": "구매에 필요한 항목만 남긴 가벼운 커핑 리뷰를 공개하고, 최소 인원에 못 미치면 자동 환불되는 에스크로 결제를 붙였습니다.",
+     "image": null
+    },
+    {
+     "title": "MVP 공동구매",
+     "text": "수입사와 조건을 맞춰 과테말라 생두로 10일간 공동구매를 열고, 커핑 이벤트로 마감을 알렸습니다.",
+     "image": null
+    }
+   ],
+   "results": [
+    {
+     "value": "20곳",
+     "label": "참여 로스터리"
+    },
+    {
+     "value": "185 kg",
+     "label": "과테말라 생두 거래"
+    },
+    {
+     "value": "50%",
+     "label": "구매 전환율"
+    }
+   ],
+   "after": "솔직히 말하면 실패한 프로젝트입니다. 공동구매 한 번은 열었지만 다음으로 이어 가지 못했습니다. 책상 앞에서 세운 가설을 실무자에게 충분히 묻지 않은 채 달렸기 때문입니다. 그 뒤로는 제 생각을 말하기 전에 현장 사람들의 이야기를 먼저 듣고, 직접 발로 뛰어 확인하려고 합니다.",
+   "links": [
+    {
+     "label": "",
+     "href": ""
+    }
+   ]
+  },
+  {
+   "id": "tea-branding",
+   "example": false,
+   "mode": "jazz",
+   "no": "03",
+   "title": "홍차 브랜딩",
+   "category": "브랜딩 · 차",
+   "oneLiner": "",
+   "meta": [
+    {
+     "label": "기간",
+     "value": ""
+    },
+    {
+     "label": "역할",
+     "value": ""
+    },
+    {
+     "label": "함께한 사람",
+     "value": ""
+    }
+   ],
+   "hero": {
+    "src": "",
+    "alt": "",
+    "caption": ""
+   },
+   "memo": "",
+   "why": "",
+   "role": "",
+   "process": [
+    {
+     "title": "",
+     "text": "",
+     "image": {
+      "src": "",
+      "alt": ""
+     }
+    },
+    {
+     "title": "",
+     "text": "",
+     "image": null
+    },
+    {
+     "title": "",
+     "text": "",
+     "image": null
+    }
+   ],
+   "results": [
+    {
+     "value": "",
+     "label": ""
+    },
+    {
+     "value": "",
+     "label": ""
+    }
+   ],
+   "after": "",
+   "links": [
+    {
+     "label": "",
+     "href": ""
+    }
+   ]
+  },
+  {
+   "id": "mobility-ux",
+   "example": false,
+   "mode": "ux",
+   "no": "04",
+   "title": "모빌리티 UX",
+   "category": "산학과제 · UX",
+   "oneLiner": "",
+   "meta": [
+    {
+     "label": "기간",
+     "value": "2026"
+    },
+    {
+     "label": "역할",
+     "value": ""
+    },
+    {
+     "label": "함께한 사람",
+     "value": ""
+    }
+   ],
+   "hero": {
+    "src": "",
+    "alt": "",
+    "caption": ""
+   },
+   "memo": "",
+   "why": "",
+   "role": "",
+   "process": [
+    {
+     "title": "",
+     "text": "",
+     "image": {
+      "src": "",
+      "alt": ""
+     }
+    },
+    {
+     "title": "",
+     "text": "",
+     "image": null
+    },
+    {
+     "title": "",
+     "text": "",
+     "image": null
+    }
+   ],
+   "results": [
+    {
+     "value": "",
+     "label": ""
+    },
+    {
+     "value": "",
+     "label": ""
+    }
+   ],
+   "after": "",
+   "links": [
+    {
+     "label": "",
+     "href": ""
+    }
+   ]
+  },
+  {
+   "id": "ux-prototype",
+   "example": true,
+   "mode": "ux",
+   "no": "05",
+   "title": "UX 프로토타입",
+   "category": "UX · 프로토타입",
+   "oneLiner": "",
+   "meta": [
+    {
+     "label": "기간",
+     "value": ""
+    },
+    {
+     "label": "역할",
+     "value": ""
+    },
+    {
+     "label": "함께한 사람",
+     "value": ""
+    }
+   ],
+   "hero": {
+    "src": "",
+    "alt": "",
+    "caption": ""
+   },
+   "memo": "",
+   "why": "",
+   "role": "",
+   "process": [
+    {
+     "title": "",
+     "text": "",
+     "image": {
+      "src": "",
+      "alt": ""
+     }
+    },
+    {
+     "title": "",
+     "text": "",
+     "image": null
+    },
+    {
+     "title": "",
+     "text": "",
+     "image": null
+    }
+   ],
+   "results": [
+    {
+     "value": "",
+     "label": ""
+    },
+    {
+     "value": "",
+     "label": ""
+    }
+   ],
+   "after": "",
+   "links": [
+    {
+     "label": "",
+     "href": ""
+    }
+   ]
+  },
+  {
+   "id": "ux-research",
+   "example": true,
+   "mode": "ux",
+   "no": "06",
+   "title": "사용자 리서치",
+   "category": "UX · 리서치",
+   "oneLiner": "",
+   "meta": [
+    {
+     "label": "기간",
+     "value": ""
+    },
+    {
+     "label": "역할",
+     "value": ""
+    },
+    {
+     "label": "함께한 사람",
+     "value": ""
+    }
+   ],
+   "hero": {
+    "src": "",
+    "alt": "",
+    "caption": ""
+   },
+   "memo": "",
+   "why": "",
+   "role": "",
+   "process": [
+    {
+     "title": "",
+     "text": "",
+     "image": {
+      "src": "",
+      "alt": ""
+     }
+    },
+    {
+     "title": "",
+     "text": "",
+     "image": null
+    },
+    {
+     "title": "",
+     "text": "",
+     "image": null
+    }
+   ],
+   "results": [
+    {
+     "value": "",
+     "label": ""
+    },
+    {
+     "value": "",
+     "label": ""
+    }
+   ],
+   "after": "",
+   "links": [
+    {
+     "label": "",
+     "href": ""
+    }
+   ]
+  }
+ ]
 }

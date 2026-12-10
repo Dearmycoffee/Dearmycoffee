@@ -252,15 +252,15 @@ function openCard(m,info){
   k=m==='jazz'?'사진벽 · 커피':'사진벽 · UX';t=p.place||info.label;
   b=`<figure class="card-photo">${p.src?`<img src="${esc(p.src)}" alt="${esc(p.caption)}">`:'사진 자리 · 4:3<br>공개 확인 후 넣습니다'}</figure>
    <dl class="card-dl"><dt>연도</dt><dd>${ask(p.year,'연도')}</dd><dt>장소</dt><dd>${ask(p.place,'장소')}</dd></dl>
-   <p class="card-text">${ask(p.caption,'한 경험을 한 묶음으로: 무엇을 했고 무엇이 남았는지')}</p>`}
+   <p class="card-text">${ask(p.caption,'한 경험을 한 묶음으로: 무엇을 했고 무엇이 남았는지')}</p>${S.photoView&&/케냐/.test(p.place||'')?`<blockquote class="card-belief"><span>산지를 보는 눈</span>${esc(S.photoView)}</blockquote>`:''}`}
  else if(info.card==='cert'){const c=S.certs[info.index]||{};k='도구벽 · 자격';t=c.name||info.label;
   b=`<dl class="card-dl"><dt>이름</dt><dd>${ask(c.name,'자격 이름')}</dd><dt>취득</dt><dd>${ask(c.year,'연도')}</dd></dl><p class="card-text">${ask(c.note,'이 자격으로 할 수 있게 된 일')}</p>`}
  else if(info.card==='skill'){const s=S.skills[info.index]||{};k='도구벽 · 역량';t=s.name||info.label;
-  b=`<p class="card-text">${ask(s.text,'역량을 보여 주는 결과물이나 기록 한 가지')}</p>`}
+  b=`<p class="card-text">${ask(s.text,'역량을 보여 주는 결과물이나 기록 한 가지')}</p>${s.taste?`<blockquote class="card-belief"><span>내 커피의 기준</span>${esc(s.taste)}</blockquote>`:''}`}
  else if(info.card==='tool'){const s=(S.tools[m]||[])[info.index]||{};k='도구벽 · 툴';t=s.name||info.label;
   b=`<dl class="card-dl"><dt>이름</dt><dd>${ask(s.name,'툴 이름')}</dd><dt>쓰는 정도</dt><dd>${ask(s.level,'무엇을 만들 때 쓰는지')}</dd></dl>`}
  else if(info.card==='intro'){const s=S.intro||{};k='입구 · 소개';t=s.title||'안녕하세요';
-  b=`<p class="card-text">${ask(s.text,'소개 문장은 직접 씁니다')}</p><p class="card-text"><button type="button" class="pill" data-list>프로젝트 목록 보기</button></p>`}
+  b=`<p class="card-text">${ask(s.text,'소개 문장은 직접 씁니다')}</p>${s.belief?`<blockquote class="card-belief"><span>만들고 싶은 것</span>${esc(s.belief)}</blockquote>`:''}<p class="card-text"><button type="button" class="pill" data-list>프로젝트 목록 보기</button></p>`}
  $('#cardBody').innerHTML=`<p class="card-kicker">${esc(k)}</p><h2 class="card-title" id="cardTitle">${esc(t)}</h2>${b}`;
  $('#cardBody').querySelector('[data-list]')?.addEventListener('click',()=>{closeSheet($('#card'));openList()});
  openSheet($('#card'));

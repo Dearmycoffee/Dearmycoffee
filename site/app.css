@@ -205,3 +205,6 @@ body[data-mode=ux] .note-close,body[data-mode=ux] .note-nav button{background:rg
  padding:0 6px;background:#EAD6AE;color:#2A1D16;border:1.5px solid #2A1D16;border-radius:2px;white-space:nowrap;box-shadow:0 1px 0 rgba(42,29,22,.25);transition:transform .28s cubic-bezier(.3,1.6,.5,1)}
 .set .ttag::before{content:"";position:absolute;left:50%;top:-5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#2A1D16}
 .set[data-mode="ux"] .ttag{background:#0B0C0F;color:#E8FF35;border-color:#3854FF}.set[data-mode="ux"] .ttag::before{background:#3854FF}
+/* 관점 한 줄: 카드 안에서 다른 결로 */
+.card-belief{margin:16px 0 0;padding:12px 14px 12px 16px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent);font-size:15px;line-height:1.65}
+.card-belief span{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--accent);margin-bottom:4px}
