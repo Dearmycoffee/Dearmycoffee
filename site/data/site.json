@@ -1,0 +1,339 @@
+{
+ "_설명": "벽과 물건 데이터. 그림 레이어 위치는 layers.json(Blender에서 자동 생성), 여기에는 물건을 눌렀을 때 하는 일과 문구만 둔다. 문구가 빈 칸이면 자리 표시가 나온다. 공개 확인한 내용만 넣는다.",
+ "walls": [
+  {
+   "id": "work",
+   "name": "작업벽",
+   "focus": 860
+  },
+  {
+   "id": "photo",
+   "name": "사진벽",
+   "focus": 800
+  },
+  {
+   "id": "tool",
+   "name": "도구벽",
+   "focus": 700
+  },
+  {
+   "id": "entry",
+   "name": "입구",
+   "focus": 760
+  }
+ ],
+ "order": {
+  "work": [
+   "tea",
+   "beanbag",
+   "roaster_beans",
+   "roaster",
+   "ux_proto",
+   "ux_mobility",
+   "ux_research"
+  ]
+ },
+ "items": {
+  "jazz": {
+   "work": {
+    "tea": {
+     "label": "홍차 브랜딩",
+     "case": "tea-branding"
+    },
+    "beanbag": {
+     "label": "생두 공동구매",
+     "case": "greenbean-cobuy"
+    },
+    "roaster": {
+     "label": "ROASTOA",
+     "case": "roastoa"
+    }
+   }
+  },
+  "ux": {
+   "work": {
+    "ux_proto": {
+     "label": "UX 프로토타입",
+     "case": "ux-prototype"
+    },
+    "ux_mobility": {
+     "label": "모빌리티 UX",
+     "case": "mobility-ux"
+    },
+    "ux_research": {
+     "label": "사용자 리서치",
+     "case": "ux-research"
+    }
+   }
+  },
+  "both": {
+   "photo": {
+    "photo_1": {
+     "label": "사진 1",
+     "photo": 0
+    },
+    "photo_2": {
+     "label": "사진 2",
+     "photo": 1
+    },
+    "photo_3": {
+     "label": "사진 3",
+     "photo": 2
+    },
+    "photo_4": {
+     "label": "사진 4",
+     "photo": 3
+    }
+   },
+   "tool": {
+    "cert_1": {
+     "label": "자격 1",
+     "card": "cert",
+     "index": 0
+    },
+    "cert_2": {
+     "label": "자격 2",
+     "card": "cert",
+     "index": 1
+    },
+    "cert_3": {
+     "label": "자격 3",
+     "card": "cert",
+     "index": 2
+    },
+    "prop_roaster": {
+     "label": "로스팅 역량",
+     "card": "skill",
+     "index": 0
+    },
+    "prop_cupping": {
+     "label": "센서리 역량",
+     "card": "skill",
+     "index": 1
+    },
+    "skill_log": {
+     "label": "기록 노트",
+     "card": "skill",
+     "index": 2
+    },
+    "tool_1": {
+     "label": "툴 1",
+     "card": "tool",
+     "index": 0,
+     "tip": true
+    },
+    "tool_2": {
+     "label": "툴 2",
+     "card": "tool",
+     "index": 1,
+     "tip": true
+    },
+    "tool_3": {
+     "label": "툴 3",
+     "card": "tool",
+     "index": 2,
+     "tip": true
+    },
+    "tool_4": {
+     "label": "툴 4",
+     "card": "tool",
+     "index": 3,
+     "tip": true
+    },
+    "tool_5": {
+     "label": "툴 5",
+     "card": "tool",
+     "index": 4,
+     "tip": true
+    },
+    "tool_6": {
+     "label": "툴 6",
+     "card": "tool",
+     "index": 5,
+     "tip": true
+    },
+    "tool_7": {
+     "label": "툴 7",
+     "card": "tool",
+     "index": 6,
+     "tip": true
+    },
+    "tool_8": {
+     "label": "툴 8",
+     "card": "tool",
+     "index": 7,
+     "tip": true
+    }
+   },
+   "entry": {
+    "intro": {
+     "label": "소개",
+     "card": "intro"
+    },
+    "switch": {
+     "label": "불 켜고 끄기",
+     "action": "mode"
+    }
+   }
+  }
+ },
+ "photos": {
+  "jazz": [
+   {
+    "year": "",
+    "place": "",
+    "caption": "",
+    "src": ""
+   },
+   {
+    "year": "",
+    "place": "",
+    "caption": "",
+    "src": ""
+   },
+   {
+    "year": "",
+    "place": "",
+    "caption": "",
+    "src": ""
+   },
+   {
+    "year": "",
+    "place": "",
+    "caption": "",
+    "src": ""
+   }
+  ],
+  "ux": [
+   {
+    "year": "",
+    "place": "",
+    "caption": "",
+    "src": ""
+   },
+   {
+    "year": "",
+    "place": "",
+    "caption": "",
+    "src": ""
+   },
+   {
+    "year": "",
+    "place": "",
+    "caption": "",
+    "src": ""
+   },
+   {
+    "year": "",
+    "place": "",
+    "caption": "",
+    "src": ""
+   }
+  ]
+ },
+ "certs": [
+  {
+   "name": "",
+   "year": "",
+   "note": ""
+  },
+  {
+   "name": "",
+   "year": "",
+   "note": ""
+  },
+  {
+   "name": "",
+   "year": "",
+   "note": ""
+  }
+ ],
+ "skills": [
+  {
+   "name": "로스팅",
+   "text": ""
+  },
+  {
+   "name": "센서리",
+   "text": ""
+  },
+  {
+   "name": "기록",
+   "text": ""
+  }
+ ],
+ "tools": {
+  "jazz": [
+   {
+    "name": "",
+    "level": ""
+   },
+   {
+    "name": "",
+    "level": ""
+   },
+   {
+    "name": "",
+    "level": ""
+   },
+   {
+    "name": "",
+    "level": ""
+   },
+   {
+    "name": "",
+    "level": ""
+   },
+   {
+    "name": "",
+    "level": ""
+   },
+   {
+    "name": "",
+    "level": ""
+   },
+   {
+    "name": "",
+    "level": ""
+   }
+  ],
+  "ux": [
+   {
+    "name": "",
+    "level": ""
+   },
+   {
+    "name": "",
+    "level": ""
+   },
+   {
+    "name": "",
+    "level": ""
+   },
+   {
+    "name": "",
+    "level": ""
+   },
+   {
+    "name": "",
+    "level": ""
+   },
+   {
+    "name": "",
+    "level": ""
+   },
+   {
+    "name": "",
+    "level": ""
+   },
+   {
+    "name": "",
+    "level": ""
+   }
+  ]
+ },
+ "intro": {
+  "title": "",
+  "text": ""
+ }
+}

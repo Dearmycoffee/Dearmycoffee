@@ -1,0 +1,413 @@
+{
+  "_설명": "아카이브 사례 데이터. 사례 하나가 노트 한 권이다. 빈 문자열은 화면에 자리 표시로 나온다. example: true는 내용이 아직 비어 있다는 표시다. 공개해도 된다고 확인한 내용만 넣는다. mode는 이 사례가 놓인 모드(jazz 커피 / ux)다.",
+  "cases": [
+    {
+      "id": "roastoa",
+      "example": true,
+      "mode": "jazz",
+      "no": "01",
+      "title": "ROASTOA",
+      "category": "제품 · 로스팅",
+      "oneLiner": "",
+      "meta": [
+        {
+          "label": "기간",
+          "value": ""
+        },
+        {
+          "label": "역할",
+          "value": ""
+        },
+        {
+          "label": "함께한 사람",
+          "value": ""
+        }
+      ],
+      "hero": {
+        "src": "",
+        "alt": "",
+        "caption": ""
+      },
+      "memo": "",
+      "why": "",
+      "role": "",
+      "process": [
+        {
+          "title": "",
+          "text": "",
+          "image": {
+            "src": "",
+            "alt": ""
+          }
+        },
+        {
+          "title": "",
+          "text": "",
+          "image": null
+        },
+        {
+          "title": "",
+          "text": "",
+          "image": null
+        }
+      ],
+      "results": [
+        {
+          "value": "",
+          "label": ""
+        },
+        {
+          "value": "",
+          "label": ""
+        }
+      ],
+      "after": "",
+      "links": [
+        {
+          "label": "",
+          "href": ""
+        }
+      ]
+    },
+    {
+      "id": "greenbean-cobuy",
+      "example": true,
+      "mode": "jazz",
+      "no": "02",
+      "title": "생두 공동구매",
+      "category": "캡스톤 · 유통",
+      "oneLiner": "",
+      "meta": [
+        {
+          "label": "기간",
+          "value": ""
+        },
+        {
+          "label": "역할",
+          "value": ""
+        },
+        {
+          "label": "함께한 사람",
+          "value": ""
+        }
+      ],
+      "hero": {
+        "src": "",
+        "alt": "",
+        "caption": ""
+      },
+      "memo": "",
+      "why": "",
+      "role": "",
+      "process": [
+        {
+          "title": "",
+          "text": "",
+          "image": {
+            "src": "",
+            "alt": ""
+          }
+        },
+        {
+          "title": "",
+          "text": "",
+          "image": null
+        },
+        {
+          "title": "",
+          "text": "",
+          "image": null
+        }
+      ],
+      "results": [
+        {
+          "value": "",
+          "label": ""
+        },
+        {
+          "value": "",
+          "label": ""
+        }
+      ],
+      "after": "",
+      "links": [
+        {
+          "label": "",
+          "href": ""
+        }
+      ]
+    },
+    {
+      "id": "tea-branding",
+      "example": true,
+      "mode": "jazz",
+      "no": "03",
+      "title": "홍차 브랜딩",
+      "category": "브랜딩 · 수입",
+      "oneLiner": "",
+      "meta": [
+        {
+          "label": "기간",
+          "value": ""
+        },
+        {
+          "label": "역할",
+          "value": ""
+        },
+        {
+          "label": "함께한 사람",
+          "value": ""
+        }
+      ],
+      "hero": {
+        "src": "",
+        "alt": "",
+        "caption": ""
+      },
+      "memo": "",
+      "why": "",
+      "role": "",
+      "process": [
+        {
+          "title": "",
+          "text": "",
+          "image": {
+            "src": "",
+            "alt": ""
+          }
+        },
+        {
+          "title": "",
+          "text": "",
+          "image": null
+        },
+        {
+          "title": "",
+          "text": "",
+          "image": null
+        }
+      ],
+      "results": [
+        {
+          "value": "",
+          "label": ""
+        },
+        {
+          "value": "",
+          "label": ""
+        }
+      ],
+      "after": "",
+      "links": [
+        {
+          "label": "",
+          "href": ""
+        }
+      ]
+    },
+    {
+      "id": "mobility-ux",
+      "example": true,
+      "mode": "ux",
+      "no": "04",
+      "title": "모빌리티 UX",
+      "category": "산학과제 · UX",
+      "oneLiner": "",
+      "meta": [
+        {
+          "label": "기간",
+          "value": ""
+        },
+        {
+          "label": "역할",
+          "value": ""
+        },
+        {
+          "label": "함께한 사람",
+          "value": ""
+        }
+      ],
+      "hero": {
+        "src": "",
+        "alt": "",
+        "caption": ""
+      },
+      "memo": "",
+      "why": "",
+      "role": "",
+      "process": [
+        {
+          "title": "",
+          "text": "",
+          "image": {
+            "src": "",
+            "alt": ""
+          }
+        },
+        {
+          "title": "",
+          "text": "",
+          "image": null
+        },
+        {
+          "title": "",
+          "text": "",
+          "image": null
+        }
+      ],
+      "results": [
+        {
+          "value": "",
+          "label": ""
+        },
+        {
+          "value": "",
+          "label": ""
+        }
+      ],
+      "after": "",
+      "links": [
+        {
+          "label": "",
+          "href": ""
+        }
+      ]
+    },
+    {
+      "id": "ux-prototype",
+      "example": true,
+      "mode": "ux",
+      "no": "05",
+      "title": "UX 프로토타입",
+      "category": "UX · 프로토타입",
+      "oneLiner": "",
+      "meta": [
+        {
+          "label": "기간",
+          "value": ""
+        },
+        {
+          "label": "역할",
+          "value": ""
+        },
+        {
+          "label": "함께한 사람",
+          "value": ""
+        }
+      ],
+      "hero": {
+        "src": "",
+        "alt": "",
+        "caption": ""
+      },
+      "memo": "",
+      "why": "",
+      "role": "",
+      "process": [
+        {
+          "title": "",
+          "text": "",
+          "image": {
+            "src": "",
+            "alt": ""
+          }
+        },
+        {
+          "title": "",
+          "text": "",
+          "image": null
+        },
+        {
+          "title": "",
+          "text": "",
+          "image": null
+        }
+      ],
+      "results": [
+        {
+          "value": "",
+          "label": ""
+        },
+        {
+          "value": "",
+          "label": ""
+        }
+      ],
+      "after": "",
+      "links": [
+        {
+          "label": "",
+          "href": ""
+        }
+      ]
+    },
+    {
+      "id": "ux-research",
+      "example": true,
+      "mode": "ux",
+      "no": "06",
+      "title": "사용자 리서치",
+      "category": "UX · 리서치",
+      "oneLiner": "",
+      "meta": [
+        {
+          "label": "기간",
+          "value": ""
+        },
+        {
+          "label": "역할",
+          "value": ""
+        },
+        {
+          "label": "함께한 사람",
+          "value": ""
+        }
+      ],
+      "hero": {
+        "src": "",
+        "alt": "",
+        "caption": ""
+      },
+      "memo": "",
+      "why": "",
+      "role": "",
+      "process": [
+        {
+          "title": "",
+          "text": "",
+          "image": {
+            "src": "",
+            "alt": ""
+          }
+        },
+        {
+          "title": "",
+          "text": "",
+          "image": null
+        },
+        {
+          "title": "",
+          "text": "",
+          "image": null
+        }
+      ],
+      "results": [
+        {
+          "value": "",
+          "label": ""
+        },
+        {
+          "value": "",
+          "label": ""
+        }
+      ],
+      "after": "",
+      "links": [
+        {
+          "label": "",
+          "href": ""
+        }
+      ]
+    }
+  ]
+}

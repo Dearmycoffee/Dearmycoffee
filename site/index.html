@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SaI 작업실</title>
+<meta name="claude:search" content="작업실 벽 네 면을 둘러보며 물건을 눌러 프로젝트 노트를 여는 포트폴리오 아카이브. 커피(재즈 인쇄물 느낌)와 UX(검은 바탕에 파란 선) 두 모드를 불 스위치로 바꾼다. 일러스트 방 탐색형 웹사이트, 인터랙티브 포트폴리오.">
+<meta name="description" content="작업실을 둘러보며 프로젝트를 발견하는 아카이브">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="note/tokens.css">
+<link rel="stylesheet" href="note/note.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-mode="jazz">
+<header class="bar">
+ <a class="brand" href="#work" aria-label="SaI 처음 벽으로">SaI</a>
+ <p class="where" aria-live="polite"><span id="wallName">작업벽</span><span class="sep">·</span><span id="modeName">커피</span></p>
+ <div class="bar-actions">
+  <button type="button" class="pill" id="listBtn" aria-haspopup="dialog">목록</button>
+  <button type="button" class="pill lamp" id="lampBtn" aria-pressed="true"><span class="bulb" aria-hidden="true"></span><span id="lampText">불 끄기</span></button>
+ </div>
+</header>
+
+<main class="stage" id="stage" aria-label="작업실">
+ <div class="track" id="track"></div>
+ <p class="loading" id="loading">작업실 불을 켜는 중…</p>
+</main>
+
+<nav class="walls-nav" aria-label="벽 이동">
+ <button type="button" class="arrow" data-step="-1" aria-label="왼쪽 벽">‹</button>
+ <div class="dots" id="dots"></div>
+ <button type="button" class="arrow" data-step="1" aria-label="오른쪽 벽">›</button>
+</nav>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<section class="sheet" id="index" aria-hidden="true">
+ <div class="sheet-panel list-panel" role="dialog" aria-modal="true" aria-labelledby="idxTitle">
+  <button type="button" class="x" data-close aria-label="목록 닫기">×</button>
+  <h2 id="idxTitle">프로젝트 목록</h2>
+  <ol class="idx" id="idxList"></ol>
+ </div>
+</section>
+
+<section class="sheet" id="card" aria-hidden="true">
+ <div class="sheet-panel card-panel" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+  <button type="button" class="x" data-close aria-label="닫기">×</button>
+  <div id="cardBody"></div>
+ </div>
+</section>
+
+<div class="note" id="note" aria-hidden="true"></div>
+
+<script src="note/note.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
