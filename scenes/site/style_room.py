@@ -66,7 +66,8 @@ def cyl(name, r, h, loc, m, rot=(0, 0, 0), v=48):
     return o
 
 # ---------- 색 (시안 1에서 뽑은 값: 빛 안쪽 기준) ----------
-WALL, CEIL, FLOOR = mat('wall', '#EFE8D8'), mat('ceil', '#D9CDB8'), mat('floor', '#D6C5AB')
+WALL, CEIL = mat('wall', '#EFE6D2'), mat('ceil', '#D9CBB2')
+FLOOR = mat('floor', '#C9A982', wood=(1, 9, 1))
 TRIM = mat('trim', '#5E4637', wood=(1, 1, 30))
 CAB = mat('cabinet', '#7A6151', wood=(1, 1, 18))
 DOOR = mat('door', '#9F8170', wood=(2, 22, 1))
@@ -275,6 +276,59 @@ def room_items():
 
 jazz_bench(); ux_bench(); room_items()
 
+
+# ================= 포근함: 살림살이 (누르는 물건 아님) =================
+GREEN = mat('plant', '#6F7F52', wood=None); GREEN_D = mat('plant_d', '#56663F'); POT = mat('pot', '#B5654A'); POT_D = mat('pot_d', '#8E4B36')
+GLASS = mat('jar', '#D9D2C2'); LID = mat('lid', '#5C4A3E'); BEANF = mat('beanfill', '#6B4428'); GBF = mat('gbeanfill', '#9EA27A')
+RUG_B = mat('rug_b', '#B5654A', weave=True); RUG_I = mat('rug_i', '#E8DCC4', weave=True); MUG = mat('mug', '#F3EEE4'); COFFEE = mat('coffee', '#3B2416')
+APRON = mat('apron', '#7E5A43'); HAT = mat('hat', '#3E5C56'); MATT = mat('doormat', '#8C6E4F', weave=True)
+POSTER = [mat('pst_bg', '#E9DCC0'), mat('pst_r', '#B5543C'), mat('pst_t', '#2F5D63'), mat('pst_y', '#D9A441'), mat('pst_k', '#2A211D')]
+def plant(name, x, y, z, h=1.0, r=0.17):
+    cyl(name + '_Pot', r, r * 1.6, (x, y, z + r * .8), POT)
+    cyl(name + '_Rim', r * 1.08, r * .25, (x, y, z + r * 1.6), POT_D)
+    for k in range(int(16 * h) + 7):
+        a = rnd.uniform(0, 6.28); rr = rnd.uniform(.02, r * 1.3); zz = z + r * 1.6 + rnd.uniform(.05, h * .75)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=1, location=(x + rr * math.cos(a), y + rr * math.sin(a), zz))
+        o = bpy.context.active_object; o.name = f'{name}_Leaf{k}'
+        o.scale = (rnd.uniform(.035, .06) * h, rnd.uniform(.008, .012), rnd.uniform(.1, .17) * h); o.rotation_euler = (rnd.uniform(-.5, .5), rnd.uniform(-.7, .7), a)
+        o.data.materials.append(GREEN if k % 3 else GREEN_D)
+        for p_ in o.data.polygons: p_.use_smooth = True
+# 바닥 가운데 큰 러그 (테두리 + 안쪽)
+box('RugBig_Border', (2.4, 1.6, 0.01), (0, -0.1, 0.005), RUG_B)
+box('RugBig_In', (2.1, 1.3, 0.012), (0, -0.1, 0.007), RUG_I)
+# 북(작업벽): 탁상 스탠드, 컵, 노트 더미, 위 선반의 원두 병과 작은 화분
+lx = -1.38
+cyl('DeskLamp_Base', .07, .02, (lx, byy + .1, Zb + .01), LID)
+box('DeskLamp_Arm', (.015, .015, .38), (lx + .05, byy + .1, Zb + .2), METAL, rot=(0, math.radians(-12), 0))
+cyl('DeskLamp_Shade', .085, .11, (lx + .12, byy + .05, Zb + .40), mat('shade2', '#3E5C56'), rot=(math.radians(-25), 0, 0))
+cyl('DeskLamp_Glow', .075, .004, (lx + .12, byy + .025, Zb + .345), GLOW, rot=(math.radians(-25), 0, 0))
+cx_ = 0.45
+cyl('Cup_Saucer', .075, .012, (cx_, byy - .16, Zb + .006), MUG); cyl('Cup_Body', .042, .085, (cx_, byy - .16, Zb + .055), MUG)
+cyl('Cup_Coffee', .036, .004, (cx_, byy - .16, Zb + .096), COFFEE); box('Cup_Handle', (.025, .012, .04), (cx_ + .05, byy - .16, Zb + .06), MUG)
+for i_ in range(3): box(f'Notes{i_}', (.22, .16, .02), (1.42, byy - .05, Zb + .01 + i_ * .021), [PAPER, mat('note_c', '#C9B79A'), PAPER][i_], rot=(0, 0, math.radians(rnd.uniform(-6, 6))))
+box('JarShelf', (2.2, .2, .035), (0, Y - .1, 1.62), SHELF)
+for i_, jx in enumerate((-0.85, -0.55, -0.25, 0.25, 0.55)):
+    cyl(f'Jar{i_}', .055, .17, (jx, Y - .11, 1.64 + .085), GLASS); cyl(f'JarFill{i_}', .05, .11, (jx, Y - .17, 1.64 + .06), [BEANF, GBF, BEANF, mat('teaf', '#7A6248'), GBF][i_])
+    cyl(f'JarLid{i_}', .058, .03, (jx, Y - .11, 1.64 + .185), LID)
+plant('ShelfPlant', 0.85, Y - .11, 1.64, h=.35, r=.07)
+# 동(사진벽): 구석의 큰 화분
+plant('CornerPlant', X - .35, Y - .4, 0, h=1.25, r=.2)
+# 남(도구벽): 수납장 위 작은 화분, 벽시계
+plant('CabPlant', -1.2, -Y + .22, .86, h=.4, r=.08)
+cyl('Clock', .16, .03, (1.75, -Y + .02, 2.05), MUG, rot=(math.pi / 2, 0, 0)); cyl('ClockRim', .17, .02, (1.75, -Y + .012, 2.05), LID, rot=(math.pi / 2, 0, 0))
+box('ClockH', (.012, .004, .09), (1.75, -Y + .04, 2.08), CLIP); box('ClockM', (.11, .004, .01), (1.79, -Y + .04, 2.05), CLIP)
+# 서(입구): 앞치마 걸이, 문 앞 매트, 바우하우스 포스터
+box('HookRail', (.04, .7, .05), (-X + .02, -1.25, 1.75), SHELF)
+for i_, hy in enumerate((-1.45, -1.25, -1.05)): cyl(f'Peg{i_}', .012, .06, (-X + .06, hy, 1.73), METAL, rot=(0, math.pi / 2, 0))
+flat('Apron', [(-.2, 0), (.2, 0), (.18, .55), (.1, .7), (-.1, .7), (-.18, .55)], .015, (-X + .05, -1.42, 1.02), APRON, rot=(math.pi / 2, 0, math.pi / 2))
+cyl('Hat', .13, .07, (-X + .09, -1.05, 1.62), HAT, rot=(0, math.pi / 2, 0))
+box('DoorMat', (.55, .8, .012), (-X + .45, .25, .006), MATT)
+px_, pz_ = -0.6, 1.45
+box('Poster_Frame', (.02, .52, .72), (-X + .01, px_, pz_), FRAME); box('Poster_BG', (.004, .46, .66), (-X + .025, px_, pz_), POSTER[0])
+cyl('Poster_Circle', .13, .004, (-X + .03, px_ + .06, pz_ + .12), POSTER[1], rot=(0, math.pi / 2, 0))
+box('Poster_Bar', (.004, .36, .06), (-X + .031, px_, pz_ - .12), POSTER[2]); box('Poster_Tri', (.004, .12, .12), (-X + .031, px_ - .12, pz_ - .22), POSTER[3])
+box('Poster_Line', (.004, .30, .012), (-X + .031, px_ + .02, pz_ + .27), POSTER[4])
+
 # ---------- 빛: 펜던트 아래로 넓은 원뿔 ----------
 for nm, shadow in (('lit_sh', True), ('lit_nosh', False)):
     ld = bpy.data.lights.new(nm, 'SPOT'); ld.energy = 900; ld.spot_size = math.radians(146); ld.spot_blend = 0.06
@@ -283,6 +337,11 @@ for nm, shadow in (('lit_sh', True), ('lit_nosh', False)):
     if not sc.view_layers[0].lightgroups.get(nm): sc.view_layers[0].lightgroups.add(name=nm)
     lo.lightgroup = nm
 
+for nm, shadow in (('lit_sh', True), ('lit_nosh', False)):
+    ld = bpy.data.lights.new(nm + '_desk', 'SPOT'); ld.energy = 60; ld.spot_size = math.radians(110); ld.spot_blend = .3
+    ld.shadow_soft_size = .02; ld.use_shadow = shadow; ld.color = (1.0, .82, .6)
+    lo = bpy.data.objects.new(nm + '_desk', ld); lo.location = (-1.38 + .12, Y - .34 + .0, .78 + .33); lo.rotation_euler = (math.radians(-25), 0, 0)
+    sc.collection.objects.link(lo); lo.lightgroup = nm
 # 빗금용 빛: 천장 가까이 높은 점광원(그림자 있음/없음). 선반·물건 아래로 짧은 그림자를 만든다.
 for nm, shadow in (('hatch_sh', True), ('hatch_nosh', False)):
     ld = bpy.data.lights.new(nm, 'POINT'); ld.energy = 300; ld.shadow_soft_size = 0.12; ld.use_shadow = shadow
