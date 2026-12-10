@@ -280,11 +280,19 @@ P_H, S_H, BULGE = 0.075, 0.048, 0.058
 M_plate = mat('M_plate', PAL['plate'])
 box('SaI_Plate_Top', C_gfx, (pl_w, 0.03, P_H), ((pl_l + pl_r) / 2, 0.55, pl_top - P_H / 2), M_plate, lines=(L_CLEAN,))
 zc = pl_top - P_H - S_H / 2
-pts = [(-pl_w / 2, -S_H / 2), (pl_w / 2, -S_H / 2)]
-for t in range(1, 18):                      # 오른쪽 끝에서 반타원으로 밀려 나온 부분
-    a = -math.pi / 2 + math.pi * t / 18
-    pts.append((pl_w / 2 + BULGE * math.cos(a), (S_H / 2 + 0.014) * math.sin(a)))
-pts += [(pl_w / 2, S_H / 2), (-pl_w / 2, S_H / 2)]
+# 판 안쪽은 판 사이 높이 그대로, 판을 빠져나오는 곳에서 살짝 좁아졌다가(목) 끝이 통통하게 불어난다.
+# 전체 돌출 길이는 이전(0.058m)을 넘지 않는다.
+NECK_L, NECK_K = 0.010, 0.72               # 목 길이, 목 높이 = 판 사이 높이 × 0.72
+BULB_RX, BULB_RZ = 0.024, 0.033             # 끝 덩어리 반지름 (세로가 판 사이 높이보다 크다 = 눌려 나와 부푼 모양)
+neck_z = S_H / 2 * NECK_K
+a0 = math.pi - math.asin(neck_z / BULB_RZ)
+bulb_cx = pl_w / 2 + NECK_L - BULB_RX * math.cos(a0)
+pts = [(-pl_w / 2, -S_H / 2), (pl_w / 2, -S_H / 2), (pl_w / 2 + NECK_L * 0.45, -S_H / 2 * 0.80), (pl_w / 2 + NECK_L, -neck_z)]
+for t in range(1, 40):
+    a = -a0 + 2 * a0 * t / 40
+    pts.append((bulb_cx + BULB_RX * math.cos(a), BULB_RZ * math.sin(a)))
+pts += [(pl_w / 2 + NECK_L, neck_z), (pl_w / 2 + NECK_L * 0.45, S_H / 2 * 0.80), (pl_w / 2, S_H / 2), (-pl_w / 2, S_H / 2)]
+print('squeeze reach', round(bulb_cx + BULB_RX - pl_w / 2, 4), 'm')
 flat_shape('SaI_Squeeze', C_gfx, pts, 0.026, ((pl_l + pl_r) / 2, 0.556, zc), mat('M_squeeze', PAL['squeeze']), lines=(L_CLEAN,))
 box('SaI_Plate_Bottom', C_gfx, (pl_w, 0.03, P_H), ((pl_l + pl_r) / 2, 0.55, pl_top - P_H - S_H - P_H / 2), M_plate, lines=(L_CLEAN,))
 label_text('SaI_Name', C_gfx, 'SaI', 0.055, (pl_l + 0.03, 0.532, pl_top - P_H + 0.018), mat('M_cream_flat', PAL['cream'], tone=False), font=FONT_TITLE)
