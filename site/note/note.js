@@ -31,7 +31,7 @@ function pages(c){
  return [
   // 1쪽: 표지
   `<span class="tape" data-anim="tape" aria-hidden="true"></span>
-   <p class="n-kicker">사례 ${esc(c.no)}${c.category?' · '+esc(c.category):''}${c.example?' · 예시':''}</p>
+   <p class="n-kicker">${esc(c.kicker||'사례')} ${esc(c.no)}${c.category?' · '+esc(c.category):''}${c.example?' · 예시':''}</p>
    <h2 class="n-title" id="note-title" tabindex="-1">${esc(c.title)}</h2>
    <p class="n-lede">${txt(c.oneLiner,ASK.oneLiner)}</p>
    ${slot('hero',c.hero,{ratio:'4/3',size:'1200×900'})}
@@ -48,6 +48,11 @@ function pages(c){
    <div class="n-links">${links}</div>
    ${c.example?'<p class="n-foot">예시 사례입니다. 실제 내용은 아카이브에서 정리해 넣습니다.</p>':''}
    <p class="n-foot" id="note-log"></p>`,
+  // 5쪽: 판단의 순간 (있을 때만)
+  ...(c.decisions?.length?[`<h3 class="n-h">판단의 순간</h3><ol class="n-dec">${c.decisions.map(d=>`<li data-anim="step"><h4>${esc(d.title)}</h4><p>${esc(d.text)}</p>${d.why?`<p class="n-why"><b>왜</b> ${esc(d.why)}</p>`:''}</li>`).join('')}</ol>`]:[]),
+  // 6쪽: 현장 기록과 내 말 그대로 (있을 때만)
+  ...(c.details?.length||c.voice?.length?[`${c.details?.length?`<h3 class="n-h">${esc(c.detailsTitle||'현장 기록')}</h3><ul class="n-det">${c.details.map(d=>`<li>${d.k?`<b>${esc(d.k)}</b>`:''}${esc(d.v)}</li>`).join('')}</ul>`:''}
+   ${c.voice?.length?`<h3 class="n-h" style="margin-top:22px">내 말 그대로</h3>${c.voice.map(v=>`<blockquote class="n-voice" data-anim="memo">“${esc(v.q)}”${v.when?`<cite>${esc(v.when)}</cite>`:''}</blockquote>`).join('')}`:''}`]:[]),
  ];
 }
 
@@ -88,7 +93,8 @@ window.Note={
  list:()=>cases,
  open(id,from,log){
   cur=cases.find(c=>c.id===id)||cases[0];if(!cur)return;
-  wrap.innerHTML=pages(cur).map(h=>`<article class="note-page">${h}</article>`).join('');
+  const ps=pages(cur);if(ps.length%2)ps.push('');
+  wrap.innerHTML=ps.map(h=>`<article class="note-page">${h}</article>`).join('');
   spread=0;show();
   if(log)root.querySelector('#note-log').textContent=log;
   root.classList.add('is-open');root.setAttribute('aria-hidden','false');

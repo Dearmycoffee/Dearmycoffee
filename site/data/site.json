@@ -30,7 +30,7 @@
   "jazz": {
    "*": {
     "tea": {
-     "label": "홍차 브랜딩",
+     "label": "Horté 티 브랜딩",
      "case": "tea-branding"
     },
     "beanbag": {
@@ -46,7 +46,7 @@
   "ux": {
    "*": {
     "ux_proto": {
-     "label": "UX 프로토타입",
+     "label": "NiRO 공동구매 플랫폼",
      "case": "ux-prototype"
     },
     "ux_mobility": {
@@ -166,53 +166,61 @@
   "jazz": [
    {
     "year": "2024",
-    "place": "케냐",
+    "place": "케냐 · 햇빛으로 말리는 차",
     "caption": "태양열 건조로 차 농가를 돕는 프로젝트. 3인 팀의 팀장으로 현지 팀과 함께했습니다.",
-    "src": ""
+    "src": "",
+    "case": "exp-kenya-2024"
    },
    {
-    "year": "",
-    "place": "케냐 · 차 산지",
+    "year": "2019",
+    "place": "케냐 · 첫 산지",
     "caption": "처음 찾아간 케냐. 차 산지를 둘러보며 다음 프로젝트의 물꼬를 텄습니다.",
-    "src": ""
+    "src": "",
+    "case": "exp-kenya-2019"
    },
    {
-    "year": "",
-    "place": "케냐 · 교육 봉사",
+    "year": "2026",
+    "place": "케냐 · 교실과 커피 농장",
     "caption": "현지 대학에서 교육 봉사를 하고, 처음으로 커피 농장을 찾아갔습니다.",
-    "src": ""
+    "src": "",
+    "case": "exp-kenya-2026"
    },
    {
     "year": "",
-    "place": "싱가포르",
+    "place": "싱가포르 · 산지를 위한 전략",
     "caption": "국제 디자인 워크숍에 팀으로 참여했습니다.",
-    "src": ""
+    "src": "",
+    "case": "exp-singapore"
    }
   ],
   "ux": [
    {
     "year": "2024",
-    "place": "케냐",
+    "place": "케냐 · 햇빛으로 말리는 차",
     "caption": "태양열 건조로 차 농가를 돕는 프로젝트. 3인 팀의 팀장으로 현지 팀과 함께했습니다.",
-    "src": ""
+    "src": "",
+    "case": "exp-kenya-2024"
    },
    {
-    "year": "",
-    "place": "케냐 · 차 산지",
+    "year": "2019",
+    "place": "케냐 · 첫 산지",
     "caption": "처음 찾아간 케냐. 차 산지를 둘러보며 다음 프로젝트의 물꼬를 텄습니다.",
-    "src": ""
+    "src": "",
+    "case": "exp-kenya-2019"
    },
    {
-    "year": "",
-    "place": "케냐 · 교육 봉사",
+    "year": "2026",
+    "place": "케냐 · 교실과 커피 농장",
     "caption": "현지 대학에서 교육 봉사를 하고, 처음으로 커피 농장을 찾아갔습니다.",
-    "src": ""
+    "src": "",
+    "case": "exp-kenya-2026"
    },
    {
     "year": "",
-    "place": "싱가포르",
+    "place": "싱가포르 · 산지를 위한 전략",
     "caption": "국제 디자인 워크숍에 팀으로 참여했습니다.",
-    "src": ""
+    "src": "",
+    "case": "exp-singapore"
    }
   ]
  },

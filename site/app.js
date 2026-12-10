@@ -66,7 +66,7 @@ function hot(h,on){
 }
 function tipData(m,wall,key,info){
  if(info.case){const c=Note.list().find(x=>x.id===info.case)||{};return{k:`사례 ${c.no||''}`,t:c.title||info.label,s:c.category,a:'눌러서 노트 펼치기'}}
- if(info.photo!=null){const p=(S.photos[m]||[])[info.photo]||{};return{k:'사진벽',t:p.place||info.label,s:p.year||'',a:'눌러서 보기'}}
+ if(info.photo!=null){const p=(S.photos[m]||[])[info.photo]||{};return{k:'사진벽 · 경험',t:p.place||info.label,s:p.year||'',a:p.case?'눌러서 노트 펼치기':'눌러서 보기'}}
  if(info.card==='cert'){const c=S.certs[info.index]||{};return{k:'자격',t:c.name||info.label,s:c.year,a:'눌러서 보기'}}
  if(info.card==='tool'){const t=(S.tools[m]||[])[info.index]||{};return{k:'쓰는 툴',t:t.name||info.label,s:t.level}}
  if(info.card==='skill'){const s=S.skills[info.index]||{};return{k:'역량',t:s.name||info.label,a:'눌러서 보기'}}
@@ -222,6 +222,7 @@ function act(h){
  if(info.action==='list')return openList();
  if(info.action==='out'){try{sessionStorage.removeItem('sai-intro')}catch(e){}body.classList.add('is-leaving');setTimeout(()=>{location.hash='entry';location.reload()},reduce?0:600);return}
  if(info.case)return openCase(info.case,'room',h);
+ if(info.photo!=null){const ph=(S.photos[m]||[])[info.photo];if(ph?.case)return openCase(ph.case,'room',h)}
  openCard(m,info);
 }
 function zoomTo(h){
@@ -268,7 +269,7 @@ function openCard(m,info){
 
 function openList(){
  lastFocus=document.activeElement;
- const cs=Note.list(),grp=m=>cs.filter(c=>(c.mode||'jazz')===m);
+ const cs=Note.list().filter(c=>c.kind!=='exp'),grp=m=>cs.filter(c=>(c.mode||'jazz')===m);
  $('#idxList').innerHTML=['jazz','ux'].map(m=>`<li><h3>${MODES[m].name}</h3><ol class="idx">${grp(m).map(c=>`<li><button type="button" data-case="${esc(c.id)}" data-cmode="${m}"><span class="n">${esc(c.no)}</span><span class="t">${esc(c.title)}</span><span class="c">${esc(c.category||'')}</span></button></li>`).join('')}</ol></li>`).join('');
  openSheet($('#index'));
 }

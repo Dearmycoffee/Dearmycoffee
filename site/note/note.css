@@ -61,3 +61,15 @@
  .note-page+.note-page{border-top:1px dashed var(--note-paper-edge)}
  .note-nav{display:none}
 }
+
+/* 판단의 순간, 현장 기록, 내 말 그대로 */
+.n-dec{list-style:none;margin:0;padding:0}
+.n-dec li{padding:14px 0;border-bottom:1px dashed var(--note-paper-edge)}
+.n-dec h4{margin:0 0 4px;font-size:15px}.n-dec p{margin:0;color:var(--note-ink-soft)}
+.n-why{margin-top:6px!important;font-family:var(--note-font-hand);color:var(--note-pen)!important;font-size:18px;line-height:1.35}
+.n-why b{font-family:inherit;margin-right:4px}
+.n-det{list-style:none;margin:0;padding:0}
+.n-det li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px;padding:9px 0;border-bottom:1px dashed var(--note-paper-edge);color:var(--note-ink-soft)}
+.n-det b{color:var(--note-ink);font-weight:700}
+.n-voice{margin:10px 0;padding:10px 14px;font-family:var(--note-font-hand);font-size:21px;line-height:1.35;color:var(--note-pen);border-left:3px solid var(--note-pen);transform:rotate(-.6deg)}
+.n-voice cite{display:block;font-size:15px;font-style:normal;opacity:.75;margin-top:4px}
