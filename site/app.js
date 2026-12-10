@@ -6,16 +6,16 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ask=(v,t)=>v?esc(v):`<span class="ask">${esc(t)}</span>`;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MODES={jazz:{name:'커피',lamp:'불 끄기'},ux:{name:'UX',lamp:'불 켜기'}};
-const W=1600,H=1000;
+let W=1536,H=1024;
 const body=document.body, track=$('#track'), tip=$('#tip');
 let L,S,walls=[],at=0,mode='jazz',lastFocus=null;
 
 Promise.all([fetch('data/layers.json').then(r=>r.json()),fetch('data/site.json').then(r=>r.json()),Note.ready]).then(([layers,site])=>{
- L=layers;S=site;walls=S.walls;build();fromHash();layout();
+ L=layers;S=site;walls=S.walls;[W,H]=L.size;build();fromHash();layout();
  Promise.all($$('.set.is-on img').map(i=>i.decode?i.decode().catch(()=>0):0)).then(()=>$('#loading').classList.add('is-done'));
 });
 
-function itemInfo(m,wall,key){const it=S.items[m]?.[wall]?.[key]||S.items.both?.[wall]?.[key];return it||{label:key}}
+function itemInfo(m,wall,key){return S.items[m]?.['*']?.[key]||S.items.both['*'][key]||{label:key}}
 function build(){
  track.innerHTML=walls.map(w=>`<section class="wall" data-wall="${w.id}" aria-label="${esc(w.name)}"><div class="scroller"><div class="sizer"><div class="canvas">
   ${['jazz','ux'].map(m=>layerSet(m,w.id)).join('')}</div></div></div></section>`).join('');
@@ -34,20 +34,19 @@ function build(){
  setMode('jazz',true);
 }
 function layerSet(m,wall){
- const items=L[m]?.[wall]||{}, order=S.order?.[wall]||[];
- const keys=Object.keys(items).sort((a,b)=>(order.indexOf(a)+1||99)-(order.indexOf(b)+1||99));
- const img=k=>{const it=items[k],[x,y,w,h]=it.box,src=`assets/walls/${m}/${wall}_${k}${it.anim&&reduce?'_still':''}.webp`;
+ const view=walls.find(w=>w.id===wall).view, items=L.views[m]?.[view]||{};
+ const keys=Object.keys(items);
+ const img=k=>{const it=items[k],[x,y,w,h]=it.box,src=`assets/room/${m}/${view}_${k}.webp`;
   return `<img class="layer" data-key="${k}" src="${src}" alt="" width="${w}" height="${h}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" decoding="async">`};
  const hits=keys.filter(k=>!items[k].anim).map(k=>{const info=itemInfo(m,wall,k);
   return `<a class="hit" role="button" tabindex="-1" data-key="${k}" data-mode="${m}" data-wall="${wall}" aria-label="${esc(info.label)}">${items[k].poly.map(p=>`<polygon points="${p.map(q=>q.join(',')).join(' ')}"/>`).join('')}</a>`}).join('');
- return `<div class="set" data-mode="${m}"><img src="assets/walls/${m}/${wall}_base.webp" alt="" width="${W}" height="${H}" style="left:0;top:0;width:${W}px;height:${H}px">${keys.map(img).join('')}
+ return `<div class="set" data-mode="${m}"><img src="assets/room/${m}/${view}_base.webp" alt="" width="${W}" height="${H}" style="left:0;top:0;width:${W}px;height:${H}px">${keys.map(img).join('')}
   <svg viewBox="0 0 ${W} ${H}" aria-label="${esc(walls.find(w=>w.id===wall).name)} 물건">${hits}</svg></div>`;
 }
 function hot(h,on,e){
  const set=h.closest('.set'),img=set.querySelector(`img.layer[data-key="${h.dataset.key}"]`);
  img&&img.classList.toggle('is-hot',on);
- if(h.dataset.key==='roaster'){const b=set.querySelector('img[data-key="roaster_beans"]');b&&b.classList.toggle('is-hot',on)}
- const info=itemInfo(h.dataset.mode,h.dataset.wall,h.dataset.key);
+  const info=itemInfo(h.dataset.mode,h.dataset.wall,h.dataset.key);
  if(on){tip.textContent=tipText(h.dataset.mode,h.dataset.wall,h.dataset.key,info);tip.hidden=false;
   if(e&&e.clientX!=null)placeTip(e.clientX,e.clientY);else{const r=h.getBoundingClientRect();placeTip(r.left+r.width/2,r.top+8)}}
  else tip.hidden=true;
@@ -67,7 +66,7 @@ function layout(){
  const st=$('#stage'),vw=st.clientWidth,vh=st.clientHeight,portrait=vw<760&&vh>vw;
  sc=portrait?Math.max(vh/H,vw/W):Math.min(vw/W,vh/H);
  $$('.wall').forEach((wEl,i)=>{
-  wEl.querySelector('.canvas').style.setProperty('--s',sc);
+  const cv=wEl.querySelector('.canvas');cv.style.setProperty('--s',sc);cv.style.width=W+'px';cv.style.height=H+'px';
   const sz=wEl.querySelector('.sizer');sz.style.width=W*sc+'px';sz.style.height=H*sc+'px';
   const scr=wEl.querySelector('.scroller');scr.classList.toggle('is-wide',W*sc>vw+1);
   if(W*sc>vw+1)scr.scrollLeft=walls[i].focus*sc-vw/2;
@@ -120,7 +119,7 @@ function act(h){
  openCard(m,info);
 }
 function zoomTo(h){
- const it=L[h.dataset.mode][h.dataset.wall][h.dataset.key],[x,y,w,hh]=it.box,c=h.closest('.canvas');
+ const it=L.views[h.dataset.mode][walls.find(w=>w.id===h.dataset.wall).view][h.dataset.key],[x,y,w,hh]=it.box,c=h.closest('.canvas');
  c.style.setProperty('--zx',x+w/2+'px');c.style.setProperty('--zy',y+hh/2+'px');
 }
 function openCase(id,from,h){
@@ -170,7 +169,7 @@ function openList(){
 $('#idxList').addEventListener('click',e=>{const b=e.target.closest('[data-case]');if(!b)return;
  const id=b.dataset.case,m=b.dataset.cmode;closeSheet($('#index'));
  if(m!==mode)setMode(m);go(walls.findIndex(w=>w.id==='work'));
- const h=$(`.wall.is-at .set.is-on .hit[data-key="${Object.entries(S.items[m].work).find(([,v])=>v.case===id)?.[0]}"]`);
+ const h=$(`.wall.is-at .set.is-on .hit[data-key="${Object.entries(S.items[m]['*']).find(([,v])=>v.case===id)?.[0]}"]`);
  lastFocus=h||$('#listBtn');setTimeout(()=>openCase(id,'list',h),reduce?0:300);
 });
 

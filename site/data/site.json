@@ -3,39 +3,32 @@
  "walls": [
   {
    "id": "work",
+   "view": "corner_work-photo",
    "name": "작업벽",
-   "focus": 860
+   "focus": 520
   },
   {
    "id": "photo",
+   "view": "corner_photo-tool",
    "name": "사진벽",
-   "focus": 800
+   "focus": 560
   },
   {
    "id": "tool",
+   "view": "corner_tool-entry",
    "name": "도구벽",
-   "focus": 700
+   "focus": 560
   },
   {
    "id": "entry",
+   "view": "corner_entry-work",
    "name": "입구",
-   "focus": 760
+   "focus": 700
   }
  ],
- "order": {
-  "work": [
-   "tea",
-   "beanbag",
-   "roaster_beans",
-   "roaster",
-   "ux_proto",
-   "ux_mobility",
-   "ux_research"
-  ]
- },
  "items": {
   "jazz": {
-   "work": {
+   "*": {
     "tea": {
      "label": "홍차 브랜딩",
      "case": "tea-branding"
@@ -51,7 +44,7 @@
    }
   },
   "ux": {
-   "work": {
+   "*": {
     "ux_proto": {
      "label": "UX 프로토타입",
      "case": "ux-prototype"
@@ -67,7 +60,7 @@
    }
   },
   "both": {
-   "photo": {
+   "*": {
     "photo_1": {
      "label": "사진 1",
      "photo": 0
@@ -83,9 +76,7 @@
     "photo_4": {
      "label": "사진 4",
      "photo": 3
-    }
-   },
-   "tool": {
+    },
     "cert_1": {
      "label": "자격 1",
      "card": "cert",
@@ -99,21 +90,6 @@
     "cert_3": {
      "label": "자격 3",
      "card": "cert",
-     "index": 2
-    },
-    "prop_roaster": {
-     "label": "로스팅 역량",
-     "card": "skill",
-     "index": 0
-    },
-    "prop_cupping": {
-     "label": "센서리 역량",
-     "card": "skill",
-     "index": 1
-    },
-    "skill_log": {
-     "label": "기록 노트",
-     "card": "skill",
      "index": 2
     },
     "tool_1": {
@@ -152,20 +128,16 @@
      "index": 5,
      "tip": true
     },
-    "tool_7": {
-     "label": "툴 7",
-     "card": "tool",
-     "index": 6,
-     "tip": true
+    "prop_cupping": {
+     "label": "센서리 역량",
+     "card": "skill",
+     "index": 1
     },
-    "tool_8": {
-     "label": "툴 8",
-     "card": "tool",
-     "index": 7,
-     "tip": true
-    }
-   },
-   "entry": {
+    "skill_log": {
+     "label": "기록 노트",
+     "card": "skill",
+     "index": 2
+    },
     "intro": {
      "label": "소개",
      "card": "intro"
@@ -287,25 +259,9 @@
    {
     "name": "",
     "level": ""
-   },
-   {
-    "name": "",
-    "level": ""
-   },
-   {
-    "name": "",
-    "level": ""
    }
   ],
   "ux": [
-   {
-    "name": "",
-    "level": ""
-   },
-   {
-    "name": "",
-    "level": ""
-   },
    {
     "name": "",
     "level": ""

@@ -1,7 +1,7 @@
 /* SaI 방: 그림은 Blender 레이어(assets/walls), 여기서는 배치·전환·상호작용만 다룬다. */
 :root{
  --bar-h:56px;--nav-h:60px;--slide-ms:520ms;--fade-ms:600ms;
- --jazz-bg:#EFE6D1;--jazz-ink:#1A1110;--jazz-soft:#5b4a40;--jazz-line:#341D1C;--jazz-accent:#732210;--jazz-teal:#196271;
+ --jazz-bg:#E9E1CF;--jazz-ink:#1A1110;--jazz-soft:#5b4a40;--jazz-line:#341D1C;--jazz-accent:#732210;--jazz-teal:#196271;
  --ux-bg:#0B0C0F;--ux-ink:#E9ECF5;--ux-soft:#8a91a8;--ux-line:#3854FF;--ux-accent:#E8FF35;
 }
 body{margin:0;min-height:100dvh;overflow:hidden;font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;
@@ -45,7 +45,7 @@ body[data-mode=ux] .bulb{background:transparent;box-shadow:0 0 0 2px var(--line)
 .set:not(.is-on){opacity:0;visibility:hidden;filter:brightness(.4);transition:opacity var(--fade-ms),filter var(--fade-ms),visibility 0s var(--fade-ms)}
 .set img{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .set img.layer{transition:transform .28s cubic-bezier(.3,1.6,.5,1)}
-.set img.layer.is-hot{transform:translateY(-10px)}
+.set img.layer.is-hot{transform:translateY(-8px);filter:drop-shadow(0 6px 0 rgba(26,17,16,.18))}
 .set svg{position:absolute;inset:0;width:100%;height:100%}
 .hit{cursor:pointer;outline:none}
 .hit polygon{fill:transparent;stroke:transparent;stroke-width:5;stroke-linejoin:round;pointer-events:all}

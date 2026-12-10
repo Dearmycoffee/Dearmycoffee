@@ -1,0 +1,335 @@
+{
+ "units": "m, 방 안쪽 5.0 × 4.2 × 2.7, 바닥 중앙 = 원점, 북 = +Y = 작업벽",
+ "shots": {
+  "corner_work-photo": {
+   "location": [
+    -1.7000000476837158,
+    -1.2000000476837158,
+    1.899999976158142
+   ],
+   "rotation_euler": [
+    1.3846509456634521,
+    3.0280855156661346e-08,
+    -0.8921339511871338
+   ],
+   "type": "PERSP",
+   "lens_mm": 20.0,
+   "sensor_mm": 36,
+   "ortho_scale": null,
+   "resolution": [
+    1536,
+    1024
+   ],
+   "hidden": []
+  },
+  "corner_photo-tool": {
+   "location": [
+    -1.7000000476837158,
+    1.2000000476837158,
+    1.899999976158142
+   ],
+   "rotation_euler": [
+    1.3846508264541626,
+    -7.874044172240247e-08,
+    -2.2494587898254395
+   ],
+   "type": "PERSP",
+   "lens_mm": 20.0,
+   "sensor_mm": 36,
+   "ortho_scale": null,
+   "resolution": [
+    1536,
+    1024
+   ],
+   "hidden": []
+  },
+  "corner_tool-entry": {
+   "location": [
+    1.7000000476837158,
+    1.2000000476837158,
+    1.899999976158142
+   ],
+   "rotation_euler": [
+    1.3846508264541626,
+    7.874044172240247e-08,
+    2.2494587898254395
+   ],
+   "type": "PERSP",
+   "lens_mm": 20.0,
+   "sensor_mm": 36,
+   "ortho_scale": null,
+   "resolution": [
+    1536,
+    1024
+   ],
+   "hidden": []
+  },
+  "corner_entry-work": {
+   "location": [
+    1.7000000476837158,
+    -1.2000000476837158,
+    1.899999976158142
+   ],
+   "rotation_euler": [
+    1.3846509456634521,
+    -3.0280855156661346e-08,
+    0.8921339511871338
+   ],
+   "type": "PERSP",
+   "lens_mm": 20.0,
+   "sensor_mm": 36,
+   "ortho_scale": null,
+   "resolution": [
+    1536,
+    1024
+   ],
+   "hidden": []
+  },
+  "front_work": {
+   "location": [
+    0.0,
+    -1.5,
+    1.5499999523162842
+   ],
+   "rotation_euler": [
+    1.5014632940292358,
+    -0.0,
+    0.0
+   ],
+   "type": "PERSP",
+   "lens_mm": 17.0,
+   "sensor_mm": 36,
+   "ortho_scale": null,
+   "resolution": [
+    1536,
+    1024
+   ],
+   "hidden": []
+  },
+  "front_photo": {
+   "location": [
+    -1.899999976158142,
+    0.0,
+    1.5499999523162842
+   ],
+   "rotation_euler": [
+    1.5140392780303955,
+    8.852533284198216e-08,
+    -1.5707963705062866
+   ],
+   "type": "PERSP",
+   "lens_mm": 17.0,
+   "sensor_mm": 36,
+   "ortho_scale": null,
+   "resolution": [
+    1536,
+    1024
+   ],
+   "hidden": []
+  },
+  "front_tool": {
+   "location": [
+    0.0,
+    1.5,
+    1.5499999523162842
+   ],
+   "rotation_euler": [
+    1.5014630556106567,
+    8.721274724621253e-08,
+    3.1415927410125732
+   ],
+   "type": "PERSP",
+   "lens_mm": 17.0,
+   "sensor_mm": 36,
+   "ortho_scale": null,
+   "resolution": [
+    1536,
+    1024
+   ],
+   "hidden": []
+  },
+  "front_entry": {
+   "location": [
+    1.899999976158142,
+    0.0,
+    1.5499999523162842
+   ],
+   "rotation_euler": [
+    1.5140392780303955,
+    -8.852533284198216e-08,
+    1.5707963705062866
+   ],
+   "type": "PERSP",
+   "lens_mm": 17.0,
+   "sensor_mm": 36,
+   "ortho_scale": null,
+   "resolution": [
+    1536,
+    1024
+   ],
+   "hidden": []
+  },
+  "dollhouse_NE": {
+   "location": [
+    -7.5,
+    -7.0,
+    7.5
+   ],
+   "rotation_euler": [
+    1.0039591789245605,
+    1.202918120668528e-08,
+    -0.8184987902641296
+   ],
+   "type": "PERSP",
+   "lens_mm": 38.0,
+   "sensor_mm": 36,
+   "ortho_scale": null,
+   "resolution": [
+    1536,
+    1024
+   ],
+   "hidden": [
+    "Ceiling",
+    "Wall_S",
+    "Wall_W",
+    "Base_S",
+    "Base_W",
+    "Lamp_Cord",
+    "Lamp_Shade"
+   ]
+  },
+  "dollhouse_SE": {
+   "location": [
+    -7.5,
+    7.0,
+    7.5
+   ],
+   "rotation_euler": [
+    1.0039591789245605,
+    1.3011322153033689e-07,
+    -2.323094129562378
+   ],
+   "type": "PERSP",
+   "lens_mm": 38.0,
+   "sensor_mm": 36,
+   "ortho_scale": null,
+   "resolution": [
+    1536,
+    1024
+   ],
+   "hidden": [
+    "Ceiling",
+    "Wall_N",
+    "Wall_W",
+    "Base_N",
+    "Base_W",
+    "Lamp_Cord",
+    "Lamp_Shade"
+   ]
+  },
+  "dollhouse_SW": {
+   "location": [
+    7.5,
+    7.0,
+    7.5
+   ],
+   "rotation_euler": [
+    1.0039591789245605,
+    -1.3011322153033689e-07,
+    2.323094129562378
+   ],
+   "type": "PERSP",
+   "lens_mm": 38.0,
+   "sensor_mm": 36,
+   "ortho_scale": null,
+   "resolution": [
+    1536,
+    1024
+   ],
+   "hidden": [
+    "Ceiling",
+    "Wall_N",
+    "Wall_E",
+    "Base_N",
+    "Base_E",
+    "Lamp_Cord",
+    "Lamp_Shade"
+   ]
+  },
+  "dollhouse_NW": {
+   "location": [
+    7.5,
+    -7.0,
+    7.5
+   ],
+   "rotation_euler": [
+    1.0039591789245605,
+    -1.202918120668528e-08,
+    0.8184987902641296
+   ],
+   "type": "PERSP",
+   "lens_mm": 38.0,
+   "sensor_mm": 36,
+   "ortho_scale": null,
+   "resolution": [
+    1536,
+    1024
+   ],
+   "hidden": [
+    "Ceiling",
+    "Wall_S",
+    "Wall_E",
+    "Base_S",
+    "Base_E",
+    "Lamp_Cord",
+    "Lamp_Shade"
+   ]
+  },
+  "top_plan": {
+   "location": [
+    0.0,
+    0.0,
+    12.0
+   ],
+   "rotation_euler": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "type": "ORTHO",
+   "lens_mm": null,
+   "sensor_mm": 36,
+   "ortho_scale": 6.599999904632568,
+   "resolution": [
+    1536,
+    1024
+   ],
+   "hidden": [
+    "Ceiling",
+    "Lamp_Cord",
+    "Lamp_Shade"
+   ]
+  },
+  "up_ceiling": {
+   "location": [
+    0.0,
+    -1.600000023841858,
+    1.2999999523162842
+   ],
+   "rotation_euler": [
+    2.081284761428833,
+    -0.0,
+    0.0
+   ],
+   "type": "PERSP",
+   "lens_mm": 16.0,
+   "sensor_mm": 36,
+   "ortho_scale": null,
+   "resolution": [
+    1536,
+    1024
+   ],
+   "hidden": []
+  }
+ }
+}

@@ -4,12 +4,12 @@ Blender가 하는 일: 형태, 펜던트 조명 원뿔(직접광), 가림(AO), �
 카메라는 방 가이드(cameras.json)와 같다. 사용: python style_room.py <out_dir> <shot> [<shot> ...]"""
 import sys, os, math, json
 import bpy
-from mathutils import Vector
+from mathutils import Vector, Matrix
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 args = [a for a in args if not a.endswith('.py')]
-OUT, SHOTS = args[0], args[1:]
+OUT, SHOTS = os.path.abspath(args[0]), args[1:]
 os.makedirs(OUT, exist_ok=True)
-CAMS = json.load(open('/home/claude/site_build/out/guides/cameras.json'))['shots']
+CAMS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cameras.json'), encoding='utf-8'))['shots']
 X, Y, ZH, T = 2.5, 2.1, 2.7, 0.10
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -95,10 +95,11 @@ box('Bench_Top', (3.2, 0.62, 0.07), (0, by, 0.745), BENCH)
 box('Bench_Apron', (3.1, 0.02, 0.52), (0, by - 0.24, 0.45), APRON)
 for i, x in enumerate((-1.48, 1.48)):
     box(f'Bench_Leg{i}', (0.07, 0.07, 0.71), (x, by - 0.24, 0.355), BENCH)
-box('Rug', (1.3, 0.80, 0.012), (-0.3, Y - 1.05, 0.006), RUG)
-cx, cy = -0.3, Y - 0.88
+box('Rug', (1.1, 0.75, 0.012), (-1.45, Y - 1.1, 0.006), RUG)
+cx, cy = -1.55, Y - 0.95
 box('Chair_Seat', (0.46, 0.44, 0.05), (cx, cy, 0.45), SEAT)
 box('Chair_Back', (0.46, 0.04, 0.34), (cx, cy - 0.22, 0.70), SEAT, rot=(math.radians(-8), 0, 0))
+for n_ in [o.name for o in bpy.data.objects if o.name.startswith('Chair_')]: bpy.data.objects[n_].rotation_euler.z += math.radians(25)
 for i, (dx, dy) in enumerate([(-0.2, -0.19), (0.2, -0.19), (-0.2, 0.19), (0.2, 0.19)]):
     box(f'Chair_Leg{i}', (0.04, 0.04, 0.43), (cx + dx, cy + dy, 0.215), BENCH)
 box('Plate', (0.40, 0.03, 0.13), (1.75, Y - 0.015, 2.12), SHELF)
@@ -140,6 +141,135 @@ box('Switch', (0.02, 0.09, 0.14), (-X + 0.01, 1.05, 1.25), SW)
 box('Switch_Lever', (0.025, 0.02, 0.04), (-X + 0.03, 1.05, 1.27), CLIP)
 box('Wall_Shelf', (0.14, 0.55, 0.035), (-X + 0.07, -1.25, 1.70), SHELF)
 
+
+# ================= 물건 (웹에서 누르는 것) =================
+# pass_index: 웹 레이어 번호. 0 = 방(배경)
+ITEMS = {}
+def tag(key, objs, idx):
+    for o in objs: o.pass_index = idx
+    ITEMS[key] = dict(index=idx, objects=[o.name for o in objs])
+def by_prefix(*pre): return [o for o in bpy.data.objects if o.type == 'MESH' and o.name.startswith(pre)]
+import random; rnd = random.Random(7)
+Zb = 0.78; byy = Y - 0.34
+TEA = mat('tea', '#EADBB4'); LEAF = mat('leaf', '#4A3423'); TAGM = mat('tagm', '#196271'); STR = mat('string', '#F4ECDA')
+KRAFT = mat('kraft', '#BC8A66'); KRAFT_D = mat('kraft_d', '#9E6C4E'); GBEAN = mat('gbean', '#A9AE86'); RBEAN = mat('rbean', '#5A321C')
+BODY = mat('rbody', '#F1EBDF'); RING = mat('rring', '#BDB5A8'); DIAL = mat('rdial', '#2A211D')
+def flat(name, pts, t, loc, m, rot=(math.pi / 2, 0, 0)):
+    import bmesh
+    me = bpy.data.meshes.new(name); bm = bmesh.new()
+    f = [bm.verts.new((x, z, -t / 2)) for x, z in pts]; b = [bm.verts.new((x, z, t / 2)) for x, z in pts]
+    bm.faces.new(f); bm.faces.new(list(reversed(b)))
+    for i in range(len(pts)):
+        j = (i + 1) % len(pts); bm.faces.new((f[j], f[i], b[i], b[j]))
+    bm.normal_update(); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(name, me); o.location = loc; o.rotation_euler = rot; sc.collection.objects.link(o); o.data.materials.append(m); return o
+def bean(name, loc, size, m):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=6, radius=1, location=loc)
+    o = bpy.context.active_object; o.name = name; o.scale = (size, size * 0.72, size * 0.6)
+    o.rotation_euler = (rnd.uniform(-.5, .5), rnd.uniform(-.3, .3), rnd.uniform(0, 3.14)); o.data.materials.append(m)
+    for p in o.data.polygons: p.use_smooth = True
+    return o
+
+def grow(key, pivot, f=1.4):
+    bpy.context.view_layer.update()
+    for n in ITEMS[key]['objects']:
+        o = bpy.data.objects[n]; mw = o.matrix_world.copy()
+        o.matrix_world = Matrix.Translation(pivot) @ Matrix.Scale(f, 4) @ Matrix.Translation(-Vector(pivot)) @ mw
+def jazz_bench():
+    # 홍차 티백: 비치는 종이 속 찻잎, 끈과 청록 꼬리표
+    x = -0.9; bw, bh = 0.26, 0.34; hw = bw / 2
+    flat('Tea_Bag', [(-hw, 0), (hw, 0), (hw, bh * .74), (hw * .5, bh * .9), (-hw * .5, bh * .9), (-hw, bh * .74)], 0.03, (x, byy, Zb), TEA)
+    for k in range(26):
+        a = rnd.uniform(0, 3.14); s_ = rnd.uniform(.008, .014)
+        pts = [(math.cos(a) * s_ * 1.9 * math.cos(t) - math.sin(a) * s_ * .55 * math.sin(t), math.sin(a) * s_ * 1.9 * math.cos(t) + math.cos(a) * s_ * .55 * math.sin(t)) for t in [i * math.pi / 5 for i in range(10)]]
+        flat(f'Tea_Leaf{k}', pts, .002, (x + rnd.uniform(-hw * .8, hw * .8), byy - 0.017, Zb + rnd.uniform(.03, bh * .5)), LEAF)
+    box('Tea_Staple', (.03, .035, .01), (x, byy, Zb + bh * .97), RING)
+    box('Tea_Tag', (.10, .006, .10), (x + hw + .07, byy - .03, Zb + bh * .55), PAPER)
+    box('Tea_TagBand', (.10, .008, .025), (x + hw + .07, byy - .034, Zb + bh * .55 + .035), TAGM)
+    box('Tea_String', (.004, .004, .16), (x + hw * .55, byy - .02, Zb + bh * .86), STR, rot=(0, math.radians(-50), 0))
+    tag('tea', by_prefix('Tea_'), 1); grow('tea', (-0.9, byy, Zb))
+    # 생두봉투: 열린 입구 위 생두 더미, 흰 라벨
+    x = 0.0; pw, pd, ph = .30, .18, .32
+    box('Bag_Body', (pw, pd, ph), (x, byy, Zb + ph / 2), KRAFT)
+    box('Bag_Cuff', (pw * 1.04, pd * 1.05, .05), (x, byy, Zb + ph - .025), KRAFT_D)
+    box('Bag_Label', (.19, .005, .14), (x, byy - pd / 2 - .003, Zb + ph * .48), PAPER)
+    box('Bag_LabelTag', (.035, .006, .018), (x + .06, byy - pd / 2 - .006, Zb + ph * .48 + .05), mat('red', '#711D15'))
+    for k in range(40):
+        u = rnd.uniform(-1, 1); dome = .06 * (1 - u * u) ** .7
+        bean(f'Bag_Bean{k}', (x + u * (pw / 2 - .02), byy + rnd.uniform(-.05, .03), Zb + ph + rnd.uniform(0, max(.005, dome - .01))), .014, GBEAN)
+    for k, (dx, dy) in enumerate([(-.2, -.12), (.18, -.14), (.22, -.08)]):
+        bean(f'Bag_Spill{k}', (x + dx, byy + dy, Zb + .008), .014, GBEAN)
+    tag('beanbag', by_prefix('Bag_'), 2); grow('beanbag', (0.0, byy, Zb))
+    # ROASTOA: 실제 형상(원본 장면에서 가져옴). 없으면 단순 형상
+    x = 0.9; src = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'REF_P01.blend'); objs = []
+    KEEP = ('body_open', 'plinth_foot', 'tube_outer', 'can_shell', 'can_lid', 'can_tubelid', 'can_footband', 'collar_flare', 'seat_plenum', 'top_metal_ring', 'display_7in', 'display_bezel', 'can_display')
+    if os.path.exists(src):
+        with bpy.data.libraries.load(src, link=False) as (a, d):
+            d.objects = [n for n in a.objects if any(k in n for k in KEEP) and not n.startswith('HIDDEN')]
+        parts = [o for o in d.objects if o is not None]
+        ref_h = max((o.matrix_world @ Vector(c)).z for o in parts for c in o.bound_box); k = 0.46 / ref_h
+        TUBE = bpy.data.materials.new('tube_glass'); TUBE.use_nodes = True; N_ = TUBE.node_tree.nodes; L_ = TUBE.node_tree.links
+        N_.remove(N_['Principled BSDF']); tr_ = N_.new('ShaderNodeBsdfTransparent'); df_ = N_.new('ShaderNodeBsdfDiffuse'); df_.inputs['Color'].default_value = lin('#E4ECEA')
+        mx_ = N_.new('ShaderNodeMixShader'); mx_.inputs['Fac'].default_value = 0.12; L_.new(tr_.outputs[0], mx_.inputs[1]); L_.new(df_.outputs[0], mx_.inputs[2]); L_.new(mx_.outputs[0], N_['Material Output'].inputs[0])
+        for o in parts:
+            sc.collection.objects.link(o); o.data = o.data.copy(); o.data.materials.clear()
+            role = 'tube' if 'clear' in o.name else ('dial' if ('display_7in' in o.name or 'can_display' in o.name) else ('ring' if 'silver' in o.name else 'body'))
+            o.data.materials.append({'tube': TUBE, 'dial': DIAL, 'ring': RING, 'body': BODY}[role])
+            if role == 'tube': o.visible_camera = True; o.hide_render = False; o['tube'] = 1
+            o.matrix_world = Matrix.Translation((x, byy, Zb)) @ Matrix.Scale(k, 4) @ o.matrix_world
+            if len(o.data.vertices) > 40000:
+                dm = o.modifiers.new('dec', 'DECIMATE'); dm.ratio = 30000 / len(o.data.vertices)
+            for p in o.data.polygons: p.use_smooth = True
+            o.name = 'Roaster_' + o.name; objs.append(o)
+        for i, tx in enumerate((-.22, 0, .22)):
+            for j in range(10):
+                a = rnd.uniform(0, 6.28); r = rnd.uniform(0, .02)
+                objs.append(bean(f'Roaster_Bean{i}_{j}', Vector((tx + r * math.cos(a), r * math.sin(a), rnd.uniform(.75, 1.0))) * k + Vector((x, byy, Zb)), .010, RBEAN))
+    else:
+        objs += [box('Roaster_Base', (.36, .22, .2), (x, byy, Zb + .1), BODY)]
+        for i, tx in enumerate((-.1, 0, .1)): objs.append(cyl(f'Roaster_Tube{i}', .03, .26, (x + tx, byy, Zb + .33), mat('tube', '#E4ECEA')))
+        objs.append(cyl('Roaster_Dial', .05, .01, (x, byy - .115, Zb + .1), DIAL, rot=(math.pi / 2, 0, 0)))
+    tag('roaster', objs, 3); grow('roaster', (0.9, byy, Zb))
+
+def ux_bench():
+    UXB = mat('uxbody', '#E9E6DF'); UXS = mat('uxscreen', '#232833'); UXL = mat('uxline', '#3854FF'); UXA = mat('uxacc', '#E8FF35')
+    x = -0.9   # 프로토타입 폰
+    box('UXP_Body', (.17, .02, .34), (x, byy, Zb + .05 + .17), UXB); box('UXP_Screen', (.15, .004, .30), (x, byy - .012, Zb + .05 + .17), UXS)
+    for j in range(4): box(f'UXP_UI{j}', (.10, .002, .02), (x, byy - .015, Zb + .05 + .28 - j * .06), UXL)
+    box('UXP_Stand', (.15, .10, .05), (x, byy + .02, Zb + .025), BENCH); tag('ux_proto', by_prefix('UXP_'), 4); grow('ux_proto', (-0.9, byy, Zb))
+    x = 0.0    # 모빌리티: 운전대와 계기 화면
+    box('UXM_Screen', (.42, .03, .16), (x, byy + .05, Zb + .36), UXB); box('UXM_Disp', (.38, .004, .12), (x, byy + .033, Zb + .36), UXS)
+    for j in range(3): cyl(f'UXM_G{j}', .035, .003, (x - .12 + j * .12, byy + .03, Zb + .36), UXL, rot=(math.pi / 2, 0, 0), v=24)
+    box('UXM_Post', (.04, .04, .28), (x, byy + .07, Zb + .14), RING)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.12, minor_radius=.014, location=(x, byy - .08, Zb + .2), rotation=(math.pi / 2 - .3, 0, 0))
+    w_ = bpy.context.active_object; w_.name = 'UXM_Wheel'; w_.data.materials.append(DIAL)
+    box('UXM_Base', (.22, .18, .04), (x, byy, Zb + .02), BENCH); tag('ux_mobility', by_prefix('UXM_'), 5); grow('ux_mobility', (0.0, byy, Zb))
+    x = 0.9    # 여정 지도 보드
+    box('UXR_Board', (.36, .02, .42), (x, byy + .04, Zb + .05 + .21), PAPER)
+    for i_, xx in enumerate((-.14, .14)): box(f'UXR_Leg{i_}', (.02, .02, .06), (x + xx, byy + .05, Zb + .03), BENCH)
+    for r in range(3):
+        for c in range(3):
+            if rnd.random() < .2: continue
+            box(f'UXR_Note{r}{c}', (.07, .004, .07), (x - .1 + c * .1, byy + .028, Zb + .05 + .35 - r * .12), [UXL, mat('uxn2', '#9FB0FF'), UXB][r])
+    box('UXR_Dot', (.02, .004, .02), (x + .14, byy + .026, Zb + .44), UXA); tag('ux_research', by_prefix('UXR_'), 6); grow('ux_research', (0.9, byy, Zb))
+
+def room_items():
+    for r in range(2):
+        for c in range(2):
+            tag(f'photo_{r * 2 + c + 1}', [bpy.data.objects[n] for n in (f'Board_{r}{c}', f'Paper_{r}{c}0', f'Paper_{r}{c}1', f'Clip_{r}{c}0', f'Clip_{r}{c}1')], 7 + r * 2 + c)
+    for i in range(3): tag(f'cert_{i + 1}', by_prefix(f'Frame{i}_', f'FrameBack{i}'), 11 + i)
+    for i in range(6): tag(f'tool_{i + 1}', [bpy.data.objects[f'CabDoor{i}']], 14 + i)
+    tag('skill_log', by_prefix('Book'), 20)
+    cups = []
+    for j, dx in enumerate((-.12, .12)):
+        cups.append(cyl(f'Cup{j}', .07, .07, (.9 + dx, -Y + .21, .86 + .035), BODY))
+        cups.append(cyl(f'CupCoffee{j}', .058, .004, (.9 + dx, -Y + .21, .86 + .071), RBEAN))
+    tag('prop_cupping', cups, 21)
+    tag('intro', [bpy.data.objects['Note'], bpy.data.objects['NotePin']], 22)
+    tag('switch', [bpy.data.objects['Switch'], bpy.data.objects['Switch_Lever']], 23)
+
+jazz_bench(); ux_bench(); room_items()
+
 # ---------- 빛: 펜던트 아래로 넓은 원뿔 ----------
 for nm, shadow in (('lit_sh', True), ('lit_nosh', False)):
     ld = bpy.data.lights.new(nm, 'SPOT'); ld.energy = 900; ld.spot_size = math.radians(146); ld.spot_blend = 0.06
@@ -172,12 +302,29 @@ for n in ('Lamp_Cord', 'Lamp_Shade', 'Lamp_Glow'): bpy.data.objects[n].visible_s
 w = bpy.data.worlds.new('W'); sc.world = w; w.use_nodes = True
 w.node_tree.nodes['Background'].inputs['Color'].default_value = (0.25, 0.23, 0.2, 1)
 w.light_settings.distance = 0.25                    # AO 거리: 물건 둘레 그늘 → 빗금 자리
-sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 24; sc.cycles.use_denoising = False
+sc.render.engine = 'CYCLES'; sc.cycles.samples = 48;
+# 그래픽카드 쓰기: OPTIX(RTX) → CUDA → HIP(AMD) → ONEAPI(Intel) 순서로 시도, 없으면 CPU
+sc.cycles.device = 'CPU'
+try:
+    cp = bpy.context.preferences.addons['cycles'].preferences
+    for kind in ('OPTIX', 'CUDA', 'HIP', 'ONEAPI'):
+        try:
+            cp.compute_device_type = kind; cp.get_devices()
+            gpus = [d for d in cp.devices if d.type == kind]
+            if gpus:
+                for d in cp.devices: d.use = d.type == kind
+                sc.cycles.device = 'GPU'; print('GPU:', kind, [d.name for d in gpus]); break
+        except Exception: pass
+except Exception as e: print('GPU setup failed', e)
+print('render device', sc.cycles.device, flush=True)
+sc.cycles.use_denoising = False
 sc.cycles.max_bounces = 0
 sc.render.resolution_x, sc.render.resolution_y = 1536, 1024
+if os.environ.get('SAI_TEST'): sc.render.resolution_x, sc.render.resolution_y, sc.cycles.samples = 384, 256, 4
 sc.view_settings.view_transform = 'Standard'
 vl = sc.view_layers[0]
 vl.use_pass_diffuse_color = vl.use_pass_diffuse_direct = vl.use_pass_ambient_occlusion = vl.use_pass_emit = True
+vl.use_pass_object_index = True
 sc.render.use_freestyle = True; sc.render.line_thickness_mode = 'ABSOLUTE'
 fs = vl.freestyle_settings; fs.as_render_pass = True; fs.crease_angle = math.radians(135)
 ls = fs.linesets[0] if fs.linesets else fs.linesets.new('ink')
@@ -186,20 +333,33 @@ st = ls.linestyle or bpy.data.linestyles.new('ink'); ls.linestyle = st
 st.color = (0.012, 0.008, 0.006); st.thickness = 2.4
 nz = st.thickness_modifiers.new('wobble', 'NOISE'); nz.amplitude = 1.2; nz.period = 60
 gn = st.geometry_modifiers.new('hand', 'PERLIN_NOISE_1D'); gn.amplitude = 0.7; gn.frequency = 12
-sc.render.image_settings.media_type = 'MULTI_LAYER_IMAGE'; sc.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; sc.render.image_settings.color_depth = '16'
+if hasattr(sc.render.image_settings, 'media_type'): sc.render.image_settings.media_type = 'MULTI_LAYER_IMAGE'
+sc.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; sc.render.image_settings.color_depth = '16'
 
 vl.layer_collection.children['NoLine'].exclude = True
 vb = sc.view_layers.new('Beam'); vb.use_freestyle = False; vb.use_pass_emit = True
 vb.layer_collection.children['Room'].holdout = True
 cd = bpy.data.cameras.new('Cam'); cam = bpy.data.objects.new('Cam', cd); sc.collection.objects.link(cam); sc.camera = cam
+JAZZ_BENCH = {'tea', 'beanbag', 'roaster'}; UX_BENCH = {'ux_proto', 'ux_mobility', 'ux_research'}
+ALL_ITEM = {n for v in ITEMS.values() for n in v['objects']}
+def item_objs(keys): return {n for k in keys for n in ITEMS[k]['objects']}
+VARIANTS = {'base': set(), 'jazz': set(ITEMS) - UX_BENCH, 'ux': set(ITEMS) - JAZZ_BENCH}
+BENCH_SHOTS = {'corner_work-photo', 'corner_entry-work', 'dollhouse_NE'}
 for name in SHOTS:
-    s = CAMS[name]
-    cam.location = s['location']; cam.rotation_euler = s['rotation_euler']
-    cd.type = s['type']; cd.sensor_width = 36
-    if s['type'] == 'PERSP': cd.lens = s['lens_mm']
-    else: cd.ortho_scale = s['ortho_scale']
-    for o in sc.objects:
-        if o.type == 'MESH': o.hide_render = o.name in s['hidden'] or ((o.name.startswith('Lamp') or o.name == 'Beam') and 'Ceiling' in s['hidden'])
-    sc.render.filepath = f'{OUT}/{name}.exr'; bpy.ops.render.render(write_still=True)
+    s_ = CAMS[name]
+    cam.location = s_['location']; cam.rotation_euler = s_['rotation_euler']
+    cd.type = s_['type']; cd.sensor_width = 36
+    if s_['type'] == 'PERSP': cd.lens = s_['lens_mm']
+    else: cd.ortho_scale = s_['ortho_scale']
+    for var, keys in VARIANTS.items():
+        if var == 'ux' and name not in BENCH_SHOTS: continue
+        show = item_objs(keys)
+        for o in sc.objects:
+            if o.type != 'MESH': continue
+            hidden = o.name in s_['hidden'] or ((o.name.startswith('Lamp') or o.name == 'Beam') and 'Ceiling' in s_['hidden'])
+            if o.name in ALL_ITEM: hidden = hidden or o.name not in show
+            o.hide_render = hidden
+        sc.render.filepath = f'{OUT}/{name}__{var}.exr'; bpy.ops.render.render(write_still=True)
+json.dump({k: v['index'] for k, v in ITEMS.items()}, open(f'{OUT}/items.json', 'w'), indent=1)
 bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/sai_room_styled.blend')
 print('done')
