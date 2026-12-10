@@ -1,238 +1,325 @@
-"""SaI 재즈 작업벽 한 면 · 2차 (Blender 5.x)
+"""SaI 재즈 작업벽 · 3차 (Blender 5.x)
 
-사조: 바우하우스 + 스위스 그리드, 앤틱 재즈 포스터의 인쇄 질감
-- 정사영(orthographic) 정면 카메라: 1600×1000 화면의 픽셀 그리드에 물건과 제목을 정확히 맞춘다
-- 그리드: 바깥 여백 96px, 12단, 단 사이 24px. 1m = 400px
-- 팔레트: 무드보드 스와치에서 추출
-- 컬렉션: Room / Workbench / Obj_Teabag / Obj_BeanBag / Obj_Roaster / Graphics / NoOutline / Camera
-사용: python build_jazz_wall.py <out_dir>   (bpy 모듈)
-      blender --background --python build_jazz_wall.py -- <out_dir>
-렌더 뒤 print_finish.py로 종이 결과 판 어긋남을 입힌다.
+2차에서 유지: 정사영 정면 카메라, 12단 그리드(여백 96px, 1m = 400px), Project 제목, 작업대, 세 물건의 중심 위치
+3차에서 바뀐 것
+- 로스터기: ROASTOA 실제 형상(제품 사진 장면의 앞에서 보이는 외장). 형상은 고치지 않고 크기·색만 맞춘다
+- 세 물건 윗선을 한 줄에 맞춤 (비례 금지대 1.00 ≤ r < 1.25 회피: 높이 r = 1.00)
+- 정보: 티백 안 찻잎과 꼬리표 글자, 열린 생두봉투 위 생두 더미와 흘린 생두, 로스터 관 속 원두
+- 선: 바깥선 2.4px / 접힘·연결부 내부선 1.2px / 거친 선은 종이 물건(티백·생두봉투)에만
+- 명암: 면 방향에 따라 2~3단으로 끊어 칠함
+- 재질: 티백 종이 섬유, 생두봉투 접힌 면 고운 점, 로스터 관은 옅게 비침 + 짧은 흰 반사선, 다이얼 얇은 크림 링
+- SaI 명판: 반듯한 짙은 판 두 장 사이 #732210 층이 왼쪽은 판과 맞고 오른쪽만 불룩하게 밀려 나옴
+사용: python build_jazz_wall_v3.py <out_dir>   (ROASTOA_BLEND 환경변수로 원본 장면 경로 지정)
 """
-import bpy, bmesh, math, sys, os
+import bpy, bmesh, math, sys, os, random
+from mathutils import Vector, Matrix
 
 OUT = sys.argv[-1] if len(sys.argv) > 1 and not sys.argv[-1].endswith('.py') else '.'
 os.makedirs(OUT, exist_ok=True)
-FONT_TITLE = '/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf'   # 없으면 Blender 기본 글꼴
+SRC = os.environ.get('ROASTOA_BLEND', '/home/claude/blender/src/REF_P01.blend')
+FONT_TITLE = '/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf'
+FONT_SMALL = '/usr/share/fonts/opentype/inter/InterDisplay-SemiBold.otf'
+rnd = random.Random(11)
 
-# ---------- 무드보드 팔레트 ----------
-SW = dict(ink='#1A1110', brown='#341D1C', red='#711D15', orange='#D0593E',
-          cream='#F0D29F', terra='#BC795C', teal='#196271')
+SW = dict(ink='#1A1110', brown='#341D1C', red='#711D15', orange='#D0593E', cream='#F0D29F', terra='#BC795C', teal='#196271')
 PAL = dict(
+    # 3차: 관 속 원두는 비침을 고려해 조금 더 짙게
     wall='#EFE6D1', wall_low='#E6D8B9', base='#C9B48D', floor='#D9C7A2',
     bench=SW['brown'], bench_dark='#24130F', ink=SW['ink'],
-    tea='#E9D9B0', tea_dark='#D6C08E', string='#F7EFDD',
-    kraft=SW['terra'], kraft_dark='#9E5F45', label='#F7EFDD',
-    body='#F4EFE4', body_shade='#E2D9C7', tube='#D5DEDB', cap='#FBF7EE', ring='#9B948A', dial=SW['ink'],
-    tag=SW['red'], teal=SW['teal'], orange=SW['orange'], cream=SW['cream'], shadow='#3A2418',
+    tea='#EADBB4', tea_dark='#D3BD8C', leaf='#3E2A1B', string='#F7EFDD',
+    kraft=SW['terra'], kraft_dark='#9E5F45', label='#F7EFDD', green_bean='#A9AE86', roast_bean='#5A321C',
+    body='#F4EFE4', ring='#CFC8BB', tube='#E4ECEA', dial=SW['ink'], highlight='#FFFDF6',
+    plate='#341D1C', squeeze='#732210', cream=SW['cream'], teal=SW['teal'], tag=SW['red'], shadow='#3A2418',
 )
-
 def hex2lin(h):
     h = h.lstrip('#'); c = [int(h[i:i+2], 16) / 255 for i in (0, 2, 4)]
     return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c] + [1]
 
-# ---------- 그리드 ↔ 월드 ----------
-W_PX, H_PX, PPM = 1600, 1000, 400.0        # 1m = 400px
+# ---------- 그리드 ----------
+W_PX, H_PX, PPM = 1600, 1000, 400.0
 MARGIN, COLS, GUT = 96, 12, 24
 COL_W = (W_PX - 2 * MARGIN - (COLS - 1) * GUT) / COLS
-BENCH_H = 0.78
-DESK_Y = 700                                # 상판 기준선이 놓이는 화면 y(px)
+BENCH_H, DESK_Y = 0.78, 700
 CAM_Z = BENCH_H + (DESK_Y - H_PX / 2) / PPM
 def wx(px): return (px - W_PX / 2) / PPM
 def wz(py): return CAM_Z + (H_PX / 2 - py) / PPM
 def col_x(i, frac=0.0): return MARGIN + i * (COL_W + GUT) + frac * COL_W
-
-# 세 물건의 중심: 4·7·10번째 단의 가운데 → 간격이 정확히 3단씩 같다
 CENTERS_PX = [col_x(3, 0.5), col_x(6, 0.5), col_x(9, 0.5)]
+TOP_H = 0.54 * 1.93                        # 세 물건 공통 윗선 (작업대 위 높이, 약 1.04m)
 
-# ---------- 초기화 ----------
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene; root = scene.collection
-def coll(name):
-    c = bpy.data.collections.new(name); root.children.link(c); return c
+def coll(name, parent=None):
+    c = bpy.data.collections.new(name); (parent or root).children.link(c); return c
 C_room, C_bench = coll('Room'), coll('Workbench')
 C_tea, C_bean, C_roast = coll('Obj_Teabag'), coll('Obj_BeanBag'), coll('Obj_Roaster')
-C_gfx, C_shadow, C_cam = coll('Graphics'), coll('NoOutline'), coll('Camera')   # NoOutline: 그림자·명패 글자처럼 외곽선을 그리지 않는 것
+C_gfx, C_cam = coll('Graphics'), coll('Camera')
+C_lines = coll('LINES (선 그리기 대상)')
+L_CLEAN, L_ROUGH, L_INNER, L_SMALL, L_ROASTER = (coll(n, C_lines) for n in ('L_clean', 'L_rough', 'L_inner', 'L_small', 'L_roaster'))
+C_shadow = coll('NoOutline')
 
-def mat(name, hexcol, alpha=1.0):
+# ---------- 재질: 색면 + 면 방향 2~3단 명암 + 선택 질감 ----------
+LIGHT = Vector((-0.40, -0.75, 0.55)).normalized()
+def mat(name, hexcol, alpha=1.0, tone=True, tex=None, tex_amt=0.0):
     m = bpy.data.materials.get(name)
     if m: return m
     m = bpy.data.materials.new(name); m.use_nodes = True
-    nt = m.node_tree; nt.nodes.clear()
-    out = nt.nodes.new('ShaderNodeOutputMaterial'); em = nt.nodes.new('ShaderNodeEmission')
-    em.inputs['Color'].default_value = hex2lin(hexcol)
+    nt = m.node_tree; nt.nodes.clear(); N, L = nt.nodes, nt.links
+    out = N.new('ShaderNodeOutputMaterial'); em = N.new('ShaderNodeEmission')
+    rgb = N.new('ShaderNodeRGB'); rgb.outputs[0].default_value = hex2lin(hexcol)
+    col = rgb.outputs[0]
+    if tone:
+        geo = N.new('ShaderNodeNewGeometry'); dot = N.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'
+        dot.inputs[1].default_value = LIGHT
+        ramp = N.new('ShaderNodeValToRGB'); cr = ramp.color_ramp; cr.interpolation = 'CONSTANT'
+        cr.elements[0].position = 0.0; cr.elements[0].color = (0.80, 0.80, 0.80, 1)
+        cr.elements[1].position = 0.30; cr.elements[1].color = (0.91, 0.91, 0.91, 1)
+        e = cr.elements.new(0.62); e.color = (1, 1, 1, 1)
+        mul = N.new('ShaderNodeMix'); mul.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs['Factor'].default_value = 1
+        L.new(geo.outputs['Normal'], dot.inputs[0]); L.new(dot.outputs['Value'], ramp.inputs[0])
+        L.new(col, mul.inputs['A']); L.new(ramp.outputs[0], mul.inputs['B']); col = mul.outputs['Result']
+    if tex:
+        tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping')
+        L.new(tc.outputs['Object'], mp.inputs[0])
+        if tex == 'fiber':                     # 길게 늘린 노이즈 = 종이 섬유
+            mp.inputs['Scale'].default_value = (14, 14, 220)
+            t = N.new('ShaderNodeTexNoise'); t.inputs['Detail'].default_value = 6
+            L.new(mp.outputs[0], t.inputs['Vector']); val = t.outputs['Fac']
+            thr = N.new('ShaderNodeMapRange'); thr.inputs['From Min'].default_value = 0.55; thr.inputs['From Max'].default_value = 0.75
+            L.new(val, thr.inputs['Value']); val = thr.outputs['Result']
+        else:                                  # 'dots': 보로노이 거리 → 고운 점
+            mp.inputs['Scale'].default_value = (150, 150, 150)
+            t = N.new('ShaderNodeTexVoronoi'); L.new(mp.outputs[0], t.inputs['Vector'])
+            thr = N.new('ShaderNodeMapRange'); thr.inputs['From Min'].default_value = 0.22; thr.inputs['From Max'].default_value = 0.16
+            L.new(t.outputs['Distance'], thr.inputs['Value']); val = thr.outputs['Result']
+        dark = N.new('ShaderNodeMix'); dark.data_type = 'RGBA'; dark.blend_type = 'MULTIPLY'
+        mamt = N.new('ShaderNodeMath'); mamt.operation = 'MULTIPLY'; mamt.inputs[1].default_value = tex_amt
+        L.new(val, mamt.inputs[0]); L.new(mamt.outputs[0], dark.inputs['Factor'])
+        L.new(col, dark.inputs['A']); dark.inputs['B'].default_value = (0.55, 0.45, 0.38, 1); col = dark.outputs['Result']
+    L.new(col, em.inputs['Color'])
     if alpha < 1:
-        tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mix = nt.nodes.new('ShaderNodeMixShader')
-        mix.inputs['Fac'].default_value = alpha
-        nt.links.new(tr.outputs[0], mix.inputs[1]); nt.links.new(em.outputs[0], mix.inputs[2]); nt.links.new(mix.outputs[0], out.inputs[0])
+        tr = N.new('ShaderNodeBsdfTransparent'); mix = N.new('ShaderNodeMixShader'); mix.inputs['Fac'].default_value = alpha
+        L.new(tr.outputs[0], mix.inputs[1]); L.new(em.outputs[0], mix.inputs[2]); L.new(mix.outputs[0], out.inputs[0])
     else:
-        nt.links.new(em.outputs[0], out.inputs[0])
+        L.new(em.outputs[0], out.inputs[0])
     m.diffuse_color = hex2lin(hexcol)[:3] + [alpha]
     return m
 
-def link(o, c):
-    for uc in o.users_collection: uc.objects.unlink(o)
-    c.objects.link(o); return o
-
-def box(name, c, size, loc, m, bevel=0.0, segs=3):
+def put(o, c, *lines):
+    for uc in list(o.users_collection): uc.objects.unlink(o)
+    c.objects.link(o)
+    for lc in lines: lc.objects.link(o)
+    return o
+def box(name, c, size, loc, m, bevel=0.0, segs=3, lines=()):
     bpy.ops.mesh.primitive_cube_add(size=1, location=loc)
     o = bpy.context.active_object; o.name = name; o.scale = size
     bpy.ops.object.transform_apply(scale=True)
     if bevel:
         b = o.modifiers.new('bevel', 'BEVEL'); b.width = bevel; b.segments = segs
-    o.data.materials.append(m); return link(o, c)
-
-def cyl(name, c, r, depth, loc, m, rot=(0, 0, 0), verts=48, smooth=False):
+    o.data.materials.append(m); return put(o, c, *lines)
+def cyl(name, c, r, depth, loc, m, rot=(0, 0, 0), verts=48, lines=()):
     bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=depth, location=loc, rotation=rot, vertices=verts)
-    o = bpy.context.active_object; o.name = name; o.data.materials.append(m)
-    if smooth:
-        for p in o.data.polygons: p.use_smooth = len(p.vertices) == 4
-    return link(o, c)
-
-def flat_shape(name, c, pts, t, loc, m):
+    o = bpy.context.active_object; o.name = name; o.data.materials.append(m); return put(o, c, *lines)
+def flat_shape(name, c, pts, t, loc, m, lines=()):
     me = bpy.data.meshes.new(name); bm = bmesh.new()
     f = [bm.verts.new((x, -t / 2, z)) for x, z in pts]; b = [bm.verts.new((x, t / 2, z)) for x, z in pts]
     bm.faces.new(f); bm.faces.new(list(reversed(b)))
     for i in range(len(pts)):
         j = (i + 1) % len(pts); bm.faces.new((f[j], f[i], b[i], b[j]))
     bm.normal_update(); bm.to_mesh(me); bm.free()
-    o = bpy.data.objects.new(name, me); o.location = loc; c.objects.link(o); o.data.materials.append(m); return o
-
-def stadium_prism(name, c, w, d, h, loc, m, seg=16):
-    r = d / 2; cx = w / 2 - r; pts = []
-    for k in range(seg + 1):
-        a = -math.pi / 2 + math.pi * k / seg; pts.append((cx + r * math.cos(a), r * math.sin(a)))
-    for k in range(seg + 1):
-        a = math.pi / 2 + math.pi * k / seg; pts.append((-cx + r * math.cos(a), r * math.sin(a)))
-    me = bpy.data.meshes.new(name); bm = bmesh.new()
-    bot = [bm.verts.new((x, y, 0)) for x, y in pts]; top = [bm.verts.new((x, y, h)) for x, y in pts]
-    bm.faces.new(list(reversed(bot))); bm.faces.new(top)
-    for i in range(len(pts)):
-        j = (i + 1) % len(pts); bm.faces.new((bot[i], bot[j], top[j], top[i]))
-    bm.normal_update(); bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new(name, me); o.location = loc; c.objects.link(o); o.data.materials.append(m)
-    for p in o.data.polygons: p.use_smooth = len(p.vertices) == 4
-    return o
-
+    return put(o, c, *lines)
+def bean(name, c, loc, size, m, lines=()):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=1, location=loc)
+    o = bpy.context.active_object; o.name = name
+    o.scale = (size, size * 0.72, size * 0.62)
+    o.rotation_euler = (rnd.uniform(-0.5, 0.5), rnd.uniform(-0.3, 0.3), rnd.uniform(0, math.pi))
+    o.data.materials.append(m)
+    for p in o.data.polygons: p.use_smooth = True
+    return put(o, c, *lines)
 def contact_shadow(name, w, d, loc):
     bpy.ops.mesh.primitive_cylinder_add(radius=0.5, depth=0.001, location=loc, vertices=48)
     o = bpy.context.active_object; o.name = name; o.scale = (w, d, 1)
-    o.data.materials.append(mat('M_shadow', PAL['shadow'], alpha=0.25)); return link(o, C_shadow)
+    o.data.materials.append(mat('M_shadow', PAL['shadow'], alpha=0.25, tone=False)); return put(o, C_shadow)
+def label_text(name, c, body, size, loc, m, font=FONT_SMALL):
+    bpy.ops.object.text_add(location=loc, rotation=(math.pi / 2, 0, 0))
+    t = bpy.context.active_object; t.name = name; t.data.body = body; t.data.size = size
+    if os.path.exists(font): t.data.font = bpy.data.fonts.load(font)
+    t.data.materials.append(m); return put(t, c, C_shadow)
 
-# ---------- 방 ----------
-WALL_W = 6.0
-box('Wall', C_room, (WALL_W, 0.05, 4.0), (0, 0.6, 2.0), mat('M_wall', PAL['wall']))
-box('Wall_Low', C_room, (WALL_W, 0.051, 1.02), (0, 0.598, 0.51), mat('M_wall_low', PAL['wall_low']))
-box('Baseboard', C_room, (WALL_W, 0.07, 0.10), (0, 0.57, 0.05), mat('M_base', PAL['base']))
-box('Floor', C_room, (WALL_W, 3.0, 0.02), (0, -0.9, -0.01), mat('M_floor', PAL['floor']))
-
-# ---------- 작업대: 화면 양끝을 넘는 낮고 긴 상판 ----------
-TOP_T, BENCH_L, BENCH_D = 0.07, 4.6, 0.62
-box('Bench_Top', C_bench, (BENCH_L, BENCH_D, TOP_T), (0, 0.25, BENCH_H - TOP_T / 2), mat('M_bench', PAL['bench']))
-box('Bench_Apron', C_bench, (BENCH_L, 0.02, 0.12), (0, -0.05, BENCH_H - TOP_T - 0.06), mat('M_bench_dark', PAL['bench_dark']))
+# ---------- 방 · 작업대 ----------
+box('Wall', C_room, (6.0, 0.05, 4.0), (0, 0.6, 2.0), mat('M_wall', PAL['wall'], tone=False))
+box('Wall_Low', C_room, (6.0, 0.051, 1.02), (0, 0.598, 0.51), mat('M_wall_low', PAL['wall_low'], tone=False), lines=(L_CLEAN,))
+box('Baseboard', C_room, (6.0, 0.07, 0.10), (0, 0.57, 0.05), mat('M_base', PAL['base']), lines=(L_CLEAN,))
+box('Floor', C_room, (6.0, 3.0, 0.02), (0, -0.9, -0.01), mat('M_floor', PAL['floor'], tone=False))
+TOP_T = 0.07
+box('Bench_Top', C_bench, (4.6, 0.62, TOP_T), (0, 0.25, BENCH_H - TOP_T / 2), mat('M_bench', PAL['bench']), lines=(L_CLEAN,))
+box('Bench_Apron', C_bench, (4.6, 0.02, 0.12), (0, -0.05, BENCH_H - TOP_T - 0.06), mat('M_bench_dark', PAL['bench_dark']), lines=(L_CLEAN,))
 for i, x in enumerate((-1.55, 1.55)):
-    box(f'Bench_Leg_{i}', C_bench, (0.08, 0.08, BENCH_H - TOP_T), (x, 0.0, (BENCH_H - TOP_T) / 2), mat('M_bench', PAL['bench']))
+    box(f'Bench_Leg_{i}', C_bench, (0.08, 0.08, BENCH_H - TOP_T), (x, 0.0, (BENCH_H - TOP_T) / 2), mat('M_bench', PAL['bench']), lines=(L_CLEAN,))
 Z = BENCH_H
 
-# ---------- 1) 티백 · 홍차 브랜딩 ----------
+# ---------- 1) 티백 · 홍차 브랜딩: 비치는 종이 속 찻잎, 꼬리표 글자, 흘린 잎 ----------
 tx = wx(CENTERS_PX[0])
-bw, bh, bt = 0.50, 0.66, 0.05
+bw, bh, bt = 0.50, 0.66, 0.06
 hw, sh = bw / 2, bh * 0.74
-flat_shape('Teabag_Bag', C_tea, [(-hw, 0), (hw, 0), (hw, sh), (hw * 0.5, bh * 0.9), (-hw * 0.5, bh * 0.9), (-hw, sh)], bt, (tx, 0.22, Z), mat('M_tea', PAL['tea']))
-flat_shape('Teabag_Fold', C_tea, [(-hw * 0.5, 0), (hw * 0.5, 0), (hw * 0.38, bh * 0.1), (-hw * 0.38, bh * 0.1)], bt * 1.1, (tx, 0.22, Z + bh * 0.9), mat('M_tea_dark', PAL['tea_dark']))
-box('Teabag_Seam', C_tea, (bw * 0.9, 0.004, 0.008), (tx, 0.22 - bt / 2 - 0.003, Z + bh * 0.12), mat('M_tea_dark', PAL['tea_dark']))
-box('Teabag_Staple', C_tea, (0.05, 0.06, 0.016), (tx, 0.21, Z + bh * 0.975), mat('M_ring', PAL['ring']))
+flat_shape('Teabag_Bag', C_tea, [(-hw, 0), (hw, 0), (hw, sh), (hw * 0.5, bh * 0.9), (-hw * 0.5, bh * 0.9), (-hw, sh)], bt, (tx, 0.22, Z),
+           mat('M_tea', PAL['tea'], alpha=0.62, tex='fiber', tex_amt=0.35), lines=(L_ROUGH,))
+flat_shape('Teabag_Fold', C_tea, [(-hw * 0.5, 0), (hw * 0.5, 0), (hw * 0.38, bh * 0.1), (-hw * 0.38, bh * 0.1)], bt * 1.1, (tx, 0.22, Z + bh * 0.9),
+           mat('M_tea_dark', PAL['tea_dark'], tex='fiber', tex_amt=0.5), lines=(L_ROUGH, L_INNER))
+box('Teabag_Seam', C_tea, (bw * 0.92, 0.004, 0.010), (tx, 0.22 - bt / 2 - 0.003, Z + bh * 0.10), mat('M_tea_dark', PAL['tea_dark']), lines=(L_INNER,))
+M_leaf = mat('M_leaf', PAL['leaf'])
+for k in range(70):                          # 아래쪽 6할에 모인 찻잎 조각이 종이 너머로 비친다
+    lx = tx + rnd.uniform(-hw * 0.82, hw * 0.82); lz = Z + rnd.uniform(0.03, bh * 0.50)
+    s = rnd.uniform(0.014, 0.028); a = rnd.uniform(0, math.pi)
+    pts = [(math.cos(a) * s * 1.9 * math.cos(t) - math.sin(a) * s * 0.55 * math.sin(t), math.sin(a) * s * 1.9 * math.cos(t) + math.cos(a) * s * 0.55 * math.sin(t)) for t in [i * math.pi / 5 for i in range(10)]]   # 가늘고 긴 잎 조각
+    flat_shape(f'Teabag_LeafIn_{k}', C_tea, pts, 0.004, (lx, 0.22 + rnd.uniform(-0.012, 0.012), lz), M_leaf, lines=())
+    put(bpy.data.objects[f'Teabag_LeafIn_{k}'], C_tea, C_shadow)
+box('Teabag_Staple', C_tea, (0.05, 0.07, 0.016), (tx, 0.21, Z + bh * 0.975), mat('M_ring', PAL['ring']), lines=(L_INNER,))
+apex = Z + TOP_H
 cu = bpy.data.curves.new('Teabag_String', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 0.004
 sp = cu.splines.new('BEZIER'); sp.bezier_points.add(2)
-for bp, (x, z) in zip(sp.bezier_points, [(0, Z + bh), (0.16, Z + bh + 0.24), (hw + 0.10, Z + bh * 0.80)]):
+for bp, (x, z) in zip(sp.bezier_points, [(0, Z + bh), (0.15, apex - 0.004), (hw + 0.12, Z + bh * 0.80)]):
     bp.co = (tx + x, 0.19, z); bp.handle_left_type = bp.handle_right_type = 'AUTO'
-so = bpy.data.objects.new('Teabag_String', cu); C_tea.objects.link(so); so.data.materials.append(mat('M_string', PAL['string']))
-lx, lz = tx + hw + 0.10, Z + bh * 0.80 - 0.10
-box('Teabag_Label', C_tea, (0.17, 0.01, 0.17), (lx, 0.185, lz), mat('M_label', PAL['label']))
-box('Teabag_LabelBand', C_tea, (0.17, 0.012, 0.045), (lx, 0.182, lz + 0.0625), mat('M_teal', PAL['teal']))
+so = bpy.data.objects.new('Teabag_String', cu); C_tea.objects.link(so); so.data.materials.append(mat('M_string', PAL['string'], tone=False))
+put(so, C_tea, L_SMALL)
+lx, lz = tx + hw + 0.12, Z + bh * 0.80 - 0.11
+box('Teabag_Label', C_tea, (0.20, 0.01, 0.19), (lx, 0.185, lz), mat('M_label', PAL['label'], tex='fiber', tex_amt=0.2), lines=(L_ROUGH,))
+box('Teabag_LabelBand', C_tea, (0.20, 0.012, 0.05), (lx, 0.182, lz + 0.07), mat('M_teal', PAL['teal']), lines=(L_INNER,))
+label_text('Teabag_Label_Text', C_tea, 'BLACK\nTEA', 0.050, (lx - 0.085, 0.176, lz - 0.005), mat('M_ink_flat', PAL['ink'], tone=False))
+label_text('Teabag_Band_Text', C_tea, 'SaI tea', 0.030, (lx - 0.085, 0.174, lz + 0.060), mat('M_cream_flat', PAL['cream'], tone=False))
+for k, (dx, dy) in enumerate([(-0.20, -0.12), (-0.08, -0.16), (0.30, -0.14)]):   # 상판에 흘린 마른 잎
+    a = rnd.uniform(0, math.pi); s = 0.03
+    pts = [(math.cos(a + t * math.pi / 3) * s * (1.7 if t % 3 == 0 else 0.8), math.sin(a + t * math.pi / 3) * s * 0.7) for t in range(6)]
+    o = flat_shape(f'Teabag_LeafOut_{k}', C_tea, pts, 0.004, (tx + dx, 0.22 + dy, Z + 0.004), M_leaf, lines=(L_SMALL,))
+    o.rotation_euler = (math.radians(90), 0, 0)
 contact_shadow('Teabag_Shadow', 0.62, 0.14, (tx, 0.22, Z + 0.001))
 
-# ---------- 2) 생두봉투 · 공동구매 캡스톤 ----------
+# ---------- 2) 생두봉투 · 공동구매 캡스톤: 열린 입구 위 생두 더미, 흘린 생두 ----------
 bx = wx(CENTERS_PX[1])
-pw, ph, pd = 0.56, 0.86, 0.24
-box('BeanBag_Body', C_bean, (pw, pd, ph), (bx, 0.24, Z + ph / 2), mat('M_kraft', PAL['kraft']), bevel=0.04)
-box('BeanBag_Roll', C_bean, (pw * 1.02, pd * 0.55, 0.10), (bx, 0.24, Z + ph + 0.03), mat('M_kraft_dark', PAL['kraft_dark']), bevel=0.03)
-box('BeanBag_Label', C_bean, (0.36, 0.01, 0.28), (bx, 0.115, Z + ph * 0.50), mat('M_label', PAL['label']))
-cyl('BeanBag_Seal', C_bean, 0.07, 0.006, (bx - 0.08, 0.106, Z + ph * 0.50 + 0.04), mat('M_kraft', PAL['kraft']), rot=(math.pi / 2, 0, 0), verts=48)
-box('BeanBag_Tag', C_bean, (0.09, 0.012, 0.035), (bx + 0.115, 0.104, Z + ph * 0.50 + 0.10), mat('M_tag', PAL['tag']))
-for k in range(3):
-    box(f'BeanBag_Line_{k}', C_bean, (0.20 - k * 0.05, 0.012, 0.012), (bx + 0.03 - k * 0.025, 0.104, Z + ph * 0.50 - 0.05 - k * 0.04), mat('M_ink', PAL['ink']))
-contact_shadow('BeanBag_Shadow', 0.72, 0.26, (bx, 0.24, Z + 0.001))
+pw, pd = 0.56, 0.26
+heap_h = 0.11
+ph = TOP_H - heap_h                        # 봉투 높이 + 생두 더미 = 공통 윗선
+box('BeanBag_Body', C_bean, (pw, pd, ph), (bx, 0.24, Z + ph / 2), mat('M_kraft', PAL['kraft'], tex='dots', tex_amt=0.10), bevel=0.04, lines=(L_ROUGH,))
+box('BeanBag_Cuff', C_bean, (pw * 1.03, pd * 1.04, 0.09), (bx, 0.24, Z + ph - 0.045), mat('M_kraft_dark', PAL['kraft_dark'], tex='dots', tex_amt=0.35), bevel=0.02, lines=(L_ROUGH, L_INNER))
+box('BeanBag_Label', C_bean, (0.36, 0.01, 0.30), (bx, 0.105, Z + ph * 0.48), mat('M_label', PAL['label']), lines=(L_INNER,))
+label_text('BeanBag_Label_Text', C_bean, 'GREEN\nBEANS', 0.052, (bx - 0.15, 0.098, Z + ph * 0.48 + 0.035), mat('M_ink_flat', PAL['ink'], tone=False))
+label_text('BeanBag_Label_Sub', C_bean, 'co-buy  ·  lot 01', 0.026, (bx - 0.15, 0.098, Z + ph * 0.48 - 0.115), mat('M_ink_flat', PAL['ink'], tone=False))
+box('BeanBag_Tag', C_bean, (0.06, 0.012, 0.03), (bx + 0.13, 0.096, Z + ph * 0.48 + 0.115), mat('M_tag', PAL['tag']))
+M_gb = mat('M_green_bean', PAL['green_bean'])
+for k in range(70):                          # 입구 위로 볼록한 생두 더미 (앞쪽이 보이도록 앞쪽에 촘촘히)
+    u = rnd.uniform(-1, 1); v = rnd.uniform(-1, 1)
+    hx = u * (pw / 2 - 0.035); dome = heap_h * (1 - u * u) ** 0.7
+    hz = Z + ph + rnd.uniform(0.0, max(0.01, dome - 0.018))
+    bean(f'BeanBag_Bean_{k}', C_bean, (bx + hx, 0.24 + v * 0.07 - 0.03, hz), 0.026, M_gb, lines=(L_SMALL,))
+for k, (dx, dy) in enumerate([(-0.33, -0.13), (-0.24, -0.18), (0.31, -0.16), (0.36, -0.10), (0.25, -0.20)]):
+    bean(f'BeanBag_Spill_{k}', C_bean, (bx + dx, 0.24 + dy, Z + 0.014), 0.026, M_gb, lines=(L_SMALL,))
+contact_shadow('BeanBag_Shadow', 0.72, 0.28, (bx, 0.24, Z + 0.001))
 
-# ---------- 3) 로스터기 · ROASTOA (정면 렌더 기준 가로:세로 ≈ 1:1.93) ----------
+# ---------- 3) 로스터기 · ROASTOA 실제 형상 ----------
 rx = wx(CENTERS_PX[2])
-RW = 0.54; RH = RW * 1.93
-body_h, body_d = RH * 0.49, 0.26
-body = stadium_prism('Roaster_Body', C_roast, RW, body_d, body_h, (rx, 0.26, Z), mat('M_body', PAL['body']))
-arch_w, arch_h = RW * 0.78, RH * 0.095
-arch_r = (arch_w ** 2 / 4 + arch_h ** 2) / (2 * arch_h)
-cutter = cyl('Roaster_ArchCutter', C_roast, arch_r, body_d * 3, (rx, 0.26, Z + arch_h - arch_r), mat('M_body', PAL['body']), rot=(math.pi / 2, 0, 0), verts=128)
-bo = body.modifiers.new('arch', 'BOOLEAN'); bo.operation = 'DIFFERENCE'; bo.object = cutter
-cutter.hide_render = True; cutter.display_type = 'WIRE'
-box('Roaster_TopRim', C_roast, (RW * 0.97, body_d * 0.9, 0.016), (rx, 0.26, Z + body_h + 0.006), mat('M_body_shade', PAL['body_shade']))
-dial_r = RW * 0.135
-cyl('Roaster_Dial', C_roast, dial_r, 0.014, (rx, 0.26 - body_d / 2 - 0.004, Z + RH * 0.355), mat('M_dial', PAL['dial']), rot=(math.pi / 2, 0, 0), verts=64)
-cyl('Roaster_DialRing', C_roast, dial_r * 1.1, 0.006, (rx, 0.26 - body_d / 2 + 0.001, Z + RH * 0.355), mat('M_ring', PAL['ring']), rot=(math.pi / 2, 0, 0), verts=64)
-tube_r, tube_gap, tube_len = RW * 0.095, RW * 0.33, RH * 0.42
-cap_w, cap_h = RW * 0.25, RH * 0.04
-for i, dx in enumerate((-tube_gap, 0, tube_gap)):
-    cx = rx + dx; zb = Z + body_h + 0.02
-    cyl(f'Roaster_Socket_{i}', C_roast, tube_r * 1.08, 0.04, (cx, 0.26, zb + 0.02), mat('M_ring', PAL['ring']))
-    cyl(f'Roaster_Tube_{i}', C_roast, tube_r, tube_len, (cx, 0.26, zb + 0.04 + tube_len / 2), mat('M_tube', PAL['tube'], alpha=0.6), smooth=True)
-    cyl(f'Roaster_CapCollar_{i}', C_roast, tube_r * 1.14, 0.024, (cx, 0.26, zb + 0.04 + tube_len + 0.012), mat('M_body_shade', PAL['body_shade']))
-    box(f'Roaster_Cap_{i}', C_roast, (cap_w, cap_w * 0.85, cap_h), (cx, 0.26, zb + 0.064 + tube_len + cap_h / 2), mat('M_cap', PAL['cap']), bevel=0.015)
+KEEP = ('body_open', 'plinth_foot', 'tube_outer', 'can_shell', 'can_lid', 'can_tubelid', 'can_footband',
+        'collar_flare', 'seat_plenum', 'top_metal_ring', 'display_7in', 'display_bezel', 'can_display')
+OUTLINE_PARTS = ('body_open', 'plinth_foot', 'tube_outer', 'can_shell', 'display_7in')
+INNER_PARTS = ('collar_flare', 'can_footband')   # 관과 본체·캡이 만나는 금속 연결부: 내부선만 얇게
+def role(n):
+    if 'clear' in n: return 'tube'
+    if 'display_7in' in n or 'can_display' in n: return 'dial'
+    if 'silver' in n: return 'ring'
+    return 'body'
+with bpy.data.libraries.load(SRC, link=False) as (src, dst):
+    dst.objects = [n for n in src.objects if any(k in n for k in KEEP) and not n.startswith('HIDDEN')]
+parts = [o for o in dst.objects if o is not None]
+ref_h = max((o.matrix_world @ Vector(c)).z for o in parts for c in o.bound_box)
+k = TOP_H / ref_h
+M = {'body': mat('M_body', PAL['body']), 'ring': mat('M_ring', PAL['ring']),
+     'tube': mat('M_tube', PAL['tube'], alpha=0.08, tone=False), 'dial': mat('M_dial', PAL['dial'], tone=False)}
+for o in parts:
+    o.data = o.data.copy(); o.data.materials.clear(); o.data.materials.append(M[role(o.name)])
+    o.matrix_world = Matrix.Translation((rx, 0.26, Z)) @ Matrix.Scale(k, 4) @ o.matrix_world
+    if len(o.data.vertices) > 40000:
+        d = o.modifiers.new('decimate', 'DECIMATE'); d.ratio = 30000 / len(o.data.vertices)
+    for p in o.data.polygons: p.use_smooth = True
+    lines = (L_ROASTER,) if any(t in o.name for t in OUTLINE_PARTS) else ((L_INNER,) if any(t in o.name for t in INNER_PARTS) else ())
+    put(o, C_roast, *lines)
+# 관 속 원두 (웹에서는 이 원두가 관 안에서 돈다 → 별도 그룹으로 둔다)
+C_rbeans = coll('Roaster_Beans (web: 회전 애니메이션)', C_roast)
+M_rb = mat('M_roast_bean', PAL['roast_bean'])
+tube_x = [-0.22, 0.0, 0.22]; tz0, tz1 = 0.621, 1.361
+for i, txr in enumerate(tube_x):
+    for j in range(22):
+        a = rnd.uniform(0, 2 * math.pi); r = rnd.uniform(0, 0.024)
+        zz = rnd.uniform(tz0 + (tz1 - tz0) * 0.18, tz0 + (tz1 - tz0) * 0.55)
+        p = Vector((txr + r * math.cos(a), r * math.sin(a), zz)) * k + Vector((rx, 0.26, Z))
+        bean(f'Roaster_Bean_{i}_{j}', C_rbeans, p, 0.022, M_rb, lines=(L_SMALL,))
+    # 관 앞면의 짧은 흰 반사선
+    hx = rx + (txr - 0.030) * k
+    box(f'Roaster_Highlight_{i}', C_roast, (0.007, 0.002, 0.17), (hx, 0.26 - 0.062 * k, Z + (tz0 + (tz1 - tz0) * 0.72) * k), mat('M_hl', PAL['highlight'], tone=False))
+    put(bpy.data.objects[f'Roaster_Highlight_{i}'], C_roast, C_shadow)
+# 다이얼의 얇은 크림 링
+cc = bpy.data.curves.new('Roaster_DialRing', 'CURVE'); cc.dimensions = '3D'; cc.bevel_depth = 0.0035
+spc = cc.splines.new('NURBS'); n = 48; spc.points.add(n - 1)
+for t in range(n):
+    a = 2 * math.pi * t / n; spc.points[t].co = (0.083 * k * math.cos(a), 0, 0.083 * k * math.sin(a), 1)
+spc.use_cyclic_u = True; spc.order_u = 4
+ring = bpy.data.objects.new('Roaster_DialRing', cc); C_roast.objects.link(ring); ring.data.materials.append(mat('M_cream_flat', PAL['cream'], tone=False))
+ring.location = (rx, 0.26 - 0.153 * k, Z + 0.52 * k); put(ring, C_roast, C_shadow)
 contact_shadow('Roaster_Shadow', 0.70, 0.28, (rx, 0.26, Z + 0.001))
 
-# ---------- 그래픽: 좌상단 Project, 밑줄, SaI 명패 ----------
-TITLE_SIZE = 0.55                          # Inter Display Bold 대문자 높이 ≈ 0.53 × 크기 → 약 117px
-CAP = 0.53
+# ---------- 그래픽: Project, 밑줄, SaI 명판 ----------
+TITLE_SIZE, CAP = 0.55, 0.53
 bpy.ops.object.text_add(location=(wx(MARGIN) - 0.012, 0.565, wz(MARGIN) - TITLE_SIZE * CAP), rotation=(math.pi / 2, 0, 0))
-title = bpy.context.active_object; title.name = 'Title_Project'
-title.data.body = 'Project'; title.data.size = TITLE_SIZE; title.data.extrude = 0.001
+title = bpy.context.active_object; title.name = 'Title_Project'; title.data.body = 'Project'; title.data.size = TITLE_SIZE; title.data.extrude = 0.001
 if os.path.exists(FONT_TITLE): title.data.font = bpy.data.fonts.load(FONT_TITLE)
-title.data.materials.append(mat('M_ink', PAL['ink'])); link(title, C_gfx)
-rule_y = MARGIN + 117 + 40
+title.data.materials.append(mat('M_ink', PAL['ink'], tone=False)); put(title, C_gfx, L_CLEAN)
 rule_w = (col_x(4) - GUT - MARGIN) / PPM
-box('Title_Rule', C_gfx, (rule_w, 0.004, 6 / PPM), (wx(MARGIN) + rule_w / 2, 0.57, wz(rule_y)), mat('M_ink', PAL['ink']))
-# SaI 명패: 두 판 사이에서 부드러운 가운데 층이 눌려 옆으로 살짝 나온다 (오른쪽 위, 11~12단)
-pl_w = (col_x(11, 1.0) - col_x(10)) / PPM; pl_x = wx(col_x(10)) + pl_w / 2; pl_top = wz(MARGIN)
-box('SaI_Plate_Top', C_gfx, (pl_w, 0.03, 0.11), (pl_x, 0.55, pl_top - 0.055), mat('M_bench', PAL['bench']))
-box('SaI_Soft', C_gfx, (pl_w * 1.12, 0.025, 0.08), (pl_x, 0.565, pl_top - 0.15), mat('M_orange', PAL['orange']), bevel=0.039, segs=8)
-box('SaI_Plate_Bottom', C_gfx, (pl_w, 0.03, 0.05), (pl_x, 0.55, pl_top - 0.215), mat('M_bench', PAL['bench']))
-bpy.ops.object.text_add(location=(pl_x - pl_w / 2 + 0.04, 0.52, pl_top - 0.085), rotation=(math.pi / 2, 0, 0))
-nm = bpy.context.active_object; nm.name = 'SaI_Name'; nm.data.body = 'SaI'; nm.data.size = 0.075
-if os.path.exists(FONT_TITLE): nm.data.font = bpy.data.fonts.load(FONT_TITLE)
-nm.data.materials.append(mat('M_cream', PAL['cream'])); link(nm, C_shadow)
+box('Title_Rule', C_gfx, (rule_w, 0.004, 6 / PPM), (wx(MARGIN) + rule_w / 2, 0.57, wz(MARGIN + 117 + 40)), mat('M_ink', PAL['ink'], tone=False), lines=(L_CLEAN,))
+# 명판: 판 두 장은 반듯하게, 가운데 층은 왼쪽을 판과 맞추고 오른쪽만 불룩하게
+pl_l, pl_r = wx(col_x(10)), wx(col_x(11, 1.0)); pl_w = pl_r - pl_l; pl_top = wz(MARGIN)
+P_H, S_H, BULGE = 0.075, 0.048, 0.058
+M_plate = mat('M_plate', PAL['plate'])
+box('SaI_Plate_Top', C_gfx, (pl_w, 0.03, P_H), ((pl_l + pl_r) / 2, 0.55, pl_top - P_H / 2), M_plate, lines=(L_CLEAN,))
+zc = pl_top - P_H - S_H / 2
+pts = [(-pl_w / 2, -S_H / 2), (pl_w / 2, -S_H / 2)]
+for t in range(1, 18):                      # 오른쪽 끝에서 반타원으로 밀려 나온 부분
+    a = -math.pi / 2 + math.pi * t / 18
+    pts.append((pl_w / 2 + BULGE * math.cos(a), (S_H / 2 + 0.014) * math.sin(a)))
+pts += [(pl_w / 2, S_H / 2), (-pl_w / 2, S_H / 2)]
+flat_shape('SaI_Squeeze', C_gfx, pts, 0.026, ((pl_l + pl_r) / 2, 0.556, zc), mat('M_squeeze', PAL['squeeze']), lines=(L_CLEAN,))
+box('SaI_Plate_Bottom', C_gfx, (pl_w, 0.03, P_H), ((pl_l + pl_r) / 2, 0.55, pl_top - P_H - S_H - P_H / 2), M_plate, lines=(L_CLEAN,))
+label_text('SaI_Name', C_gfx, 'SaI', 0.055, (pl_l + 0.03, 0.532, pl_top - P_H + 0.018), mat('M_cream_flat', PAL['cream'], tone=False), font=FONT_TITLE)
 
-# ---------- 카메라: 정사영 정면, 상판이 보이도록 아주 조금 내려다봄 ----------
+# ---------- 카메라 ----------
 cd = bpy.data.cameras.new('Cam_Front'); cd.type = 'ORTHO'; cd.ortho_scale = W_PX / PPM
 cam = bpy.data.objects.new('Cam_Front', cd); C_cam.objects.link(cam)
-TILT = math.radians(3.0)                    # 상판 윗면이 보일 만큼만 내려다봄
-cam.rotation_euler = (math.pi / 2 - TILT, 0, 0)
-cam.location = (0, -6.0, CAM_Z + (6.0 + 0.25) * math.tan(TILT))   # 기울인 만큼 올려서 그리드 위치 유지
+TILT = math.radians(3.0)
+cam.rotation_euler = (math.pi / 2 - TILT, 0, 0); cam.location = (0, -6.0, CAM_Z + 6.25 * math.tan(TILT))
 scene.camera = cam
 
-# ---------- 렌더 ----------
+# ---------- 렌더와 선 ----------
 scene.render.engine = 'CYCLES'; scene.cycles.device = 'CPU'; scene.cycles.samples = 24; scene.cycles.use_denoising = False
 scene.view_settings.view_transform = 'Standard'; scene.view_settings.look = 'None'
 w = bpy.data.worlds.new('World'); scene.world = w; w.use_nodes = True
 w.node_tree.nodes['Background'].inputs['Color'].default_value = hex2lin(PAL['wall'])
 scene.render.resolution_x, scene.render.resolution_y = W_PX, H_PX
-scene.render.use_freestyle = True; scene.render.line_thickness_mode = 'ABSOLUTE'; scene.render.line_thickness = 2.0
-fs = scene.view_layers[0].freestyle_settings; ls = fs.linesets[0]
-ls.select_by_collection = True; ls.collection = C_shadow; ls.collection_negation = 'EXCLUSIVE'
-ls.select_by_visibility = True; ls.select_silhouette = True; ls.select_border = True; ls.select_crease = True
-if ls.linestyle is None: ls.linestyle = bpy.data.linestyles.new('LS_ink')
-ls.linestyle.color = hex2lin(PAL['ink'])[:3]
-fs.crease_angle = math.radians(140)
+scene.render.use_freestyle = True; scene.render.line_thickness_mode = 'ABSOLUTE'; scene.render.line_thickness = 1.6
+fs = scene.view_layers[0].freestyle_settings; fs.crease_angle = math.radians(140)
+for l in list(fs.linesets): fs.linesets.remove(l)
+def lineset(name, c, thick, sil=True, border=True, contour=False, crease=False, rough=False):
+    ls = fs.linesets.new(name); ls.select_by_collection = True; ls.collection = c; ls.collection_negation = 'INCLUSIVE'
+    ls.select_by_visibility = True; ls.select_silhouette = sil; ls.select_border = border; ls.select_contour = contour; ls.select_crease = crease
+    st = bpy.data.linestyles.new('LS_' + name); st.color = hex2lin(PAL['ink'])[:3]; st.thickness = thick
+    if rough:
+        nz = st.geometry_modifiers.new('rough', 'PERLIN_NOISE_1D'); nz.amplitude = 1.3; nz.frequency = 6
+    ls.linestyle = st; return ls
+lineset('outline_clean', L_CLEAN, 3.6)
+lineset('outline_rough_paper', L_ROUGH, 3.6, rough=True)
+lineset('outline_roaster', L_ROASTER, 3.6, sil=False, border=False, contour=True)
+lineset('inner_half', L_INNER, 1.8, sil=False, border=False, crease=True)
+lineset('small_parts', L_SMALL, 1.6)
 
 blend = os.path.join(OUT, 'sai_jazz_workwall.blend')
 bpy.ops.wm.save_as_mainfile(filepath=blend)
 scene.render.filepath = os.path.join(OUT, 'sai_jazz_workwall_raw.png')
 bpy.ops.render.render(write_still=True)
-print('saved', blend, 'centers_px', [round(c) for c in CENTERS_PX])
+print('saved', blend, 'roaster scale', round(k, 3), 'top line px', round(DESK_Y - TOP_H * PPM))
