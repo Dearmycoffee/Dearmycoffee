@@ -4,15 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>이면 아카이브 작업실</title>
-<meta name="claude:search" content="한 사람의 작업실을 3D 방으로 만든 포트폴리오 프로토타입. 데스크톱은 드래그, 모바일은 스와이프로 방을 돌려 보고, 책상 위 로스팅 노트를 눌러 첫 프로젝트 사례를 엽니다. 따뜻한 종이색 벽과 나무 책상, 주황색 노트 하나가 눈에 띄는 평면 일러스트 공간입니다. 인터랙티브 룸, 공간형 포트폴리오.">
+<meta name="claude:search" content="작업실 3D 방을 돌려 보고 책상 위 노트를 누르면 카메라가 다가가 펼친 2D 노트로 프로젝트 사례를 읽는 포트폴리오 프로토타입. 프로젝트 바로 보기는 흰 바탕 큰 글자 목록으로 열리고, 목록에서 고른 사례도 같은 노트로 열린다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="variants/base.css">
 <style>
-/* VOICE: 조용한 작업실, 말 대신 물건이 말한다
-   IDEA: 실제로 들어가 둘러보는 로스터의 작업실 (CSS 3D 방, 카메라는 방 한가운데)
-   PICTURE: 네 벽 + 바닥 + 천장. 채도 있는 물건은 주황 로스팅 노트 하나뿐
-   COLOUR and TYPE: 종이색 벽, 나무, 로스팅 주황 #d9622b / IBM Plex Sans KR
-   LAYOUT: 화면 전체가 방, 위쪽 얇은 바, 사례는 오른쪽(모바일은 아래) 시트 */
+/* VOICE 로스터의 기록장 / IDEA 방 안의 노트에 다가가면 그 노트 지면이 된다 / PICTURE 방, 그다음 펼친 노트
+   COLOUR 종이색 방, 크림 모눈 지면, 로스팅 주황 / TYPE IBM Plex Sans KR + 손글씨 Gaegu / LAYOUT 양면 펼침, 좁으면 한 면 */
 :root{color-scheme:light dark;
 --wall:light-dark(#ece5d8,#26231f);--wall2:light-dark(#e4dccd,#211e1b);--base:light-dark(#d6ccbb,#1a1816);
 --floor:light-dark(#c9a57c,#3a2c20);--floor2:light-dark(#bf9a70,#33271c);--ceil:light-dark(#f3eee6,#1d1b18);
@@ -21,41 +19,8 @@
 --paper:light-dark(#fbf8f2,#d9d1c3);--acc:#d9622b;--accD:#a9461b;--glass:light-dark(#d8e4e2,#4a5654);
 --light:light-dark(rgba(255,226,160,.35),rgba(255,206,120,.42));--sheet:light-dark(#fbf8f2,#1c1a17);--out:light-dark(#d8d0c2,#12100e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--out);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
-button{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="jar" viewBox="0 0 90 130"><rect x="22" y="0" width="46" height="16" rx="3" fill="var(--woodD)"/><rect x="6" y="14" width="78" height="114" rx="14" fill="var(--glass)" opacity=".55"/><rect x="12" y="44" width="66" height="78" rx="10" fill="currentColor"/><rect x="14" y="20" width="10" height="96" rx="5" fill="#fff" opacity=".35"/></symbol>
-<symbol id="card" viewBox="0 0 110 140"><rect width="110" height="140" fill="var(--paper)"/><rect x="14" y="18" width="70" height="8" fill="var(--mute)" opacity=".5"/><rect x="14" y="36" width="82" height="5" fill="var(--mute)" opacity=".3"/><rect x="14" y="48" width="60" height="5" fill="var(--mute)" opacity=".3"/><rect x="14" y="60" width="76" height="5" fill="var(--mute)" opacity=".3"/><circle cx="55" cy="6" r="6" fill="var(--accD)"/></symbol>
-</defs></svg>
-
-<style>
-.bar{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,3vw);pointer-events:none}
-.bar>*{pointer-events:auto}
-.mark{font-weight:600;font-size:15px;letter-spacing:-.01em}
-.mark span{color:var(--mute);font-weight:400}
-.go{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);background:color-mix(in srgb,var(--wall) 82%,transparent);backdrop-filter:blur(8px);cursor:pointer;font-size:15px;font-weight:500}
-.go:hover{background:var(--ink);color:var(--wall)}
-</style>
-<header class="bar">
-  <div class="mark">이면 아카이브 <span>작업실</span></div>
-  <button class="go" id="direct" type="button">프로젝트 바로 보기</button>
-</header>
-
-<style>
-.stage{position:fixed;inset:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-.stage.drag{cursor:grabbing}
-.cam{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
-.face{position:absolute;left:-800px;top:-500px;width:1600px;height:1000px;backface-visibility:hidden}
-.face>svg{position:absolute;inset:0;display:block}
-.flat{left:-800px;top:-800px;width:1600px;height:1600px}
+:root{--bg:var(--out);--chip:rgba(0,0,0,.07);--read:light-dark(#f6f4ef,#141311);--rule:light-dark(#1f1c19,#efe9df);--pg:light-dark(#f7f1e3,#2a2620);--grid:light-dark(rgba(80,110,140,.13),rgba(200,190,170,.08));--pen:light-dark(#2b3a67,#b9c6f0)}
+body{background:var(--out);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif}
 .note{position:absolute;left:690px;top:548px;width:220px;height:96px;padding:0;border:0;background:none;cursor:pointer;transition:transform .25s}
 .note svg{position:relative;display:block;width:100%;height:100%;overflow:visible}
 .note::before{content:"";position:absolute;inset:-34px -30px -10px;border-radius:50%;background:radial-gradient(closest-side,rgba(217,98,43,.38),transparent);animation:breathe 2.8s ease-in-out infinite}
@@ -63,12 +28,19 @@ button{font:inherit;color:inherit}
 .note:hover{transform:translateY(-8px) rotate(-1.5deg)}
 .note:hover::before{opacity:1;animation:none}
 @keyframes breathe{0%,100%{opacity:.25}50%{opacity:.85}}
-.turn{position:fixed;z-index:4;top:50%;translate:0 -50%;width:44px;height:64px;border:0;border-radius:22px;background:color-mix(in srgb,var(--wall) 70%,transparent);backdrop-filter:blur(6px);cursor:pointer;opacity:.75}
-.turn:hover{opacity:1}
-.turn svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2.2}
-#tl{left:10px}#tr{right:10px}
 </style>
-<main class="stage" id="stage" aria-label="작업실. 드래그하거나 좌우 화살표 키로 돌려 보고, 위아래 화살표 키나 휠로 다가갈 수 있습니다.">
+</head>
+<body>
+<header class="bar">
+  <div class="mark">이면 아카이브 <span>작업실</span></div>
+  <nav class="sw" aria-label="시안"><a href="variants/">시안 비교</a></nav>
+  <button class="go" id="direct" type="button">프로젝트 바로 보기</button>
+</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="jar" viewBox="0 0 90 130"><rect x="22" y="0" width="46" height="16" rx="3" fill="var(--woodD)"/><rect x="6" y="14" width="78" height="114" rx="14" fill="var(--glass)" opacity=".55"/><rect x="12" y="44" width="66" height="78" rx="10" fill="currentColor"/><rect x="14" y="20" width="10" height="96" rx="5" fill="#fff" opacity=".35"/></symbol>
+<symbol id="card" viewBox="0 0 110 140"><rect width="110" height="140" fill="var(--paper)"/><rect x="14" y="18" width="70" height="8" fill="var(--mute)" opacity=".5"/><rect x="14" y="36" width="82" height="5" fill="var(--mute)" opacity=".3"/><rect x="14" y="48" width="60" height="5" fill="var(--mute)" opacity=".3"/><rect x="14" y="60" width="76" height="5" fill="var(--mute)" opacity=".3"/><circle cx="55" cy="6" r="6" fill="var(--accD)"/></symbol>
+</defs></svg>
+<main class="stage" id="stage" aria-label="작업실. 드래그하거나 좌우 화살표 키로 돌려 보고, 위아래 키나 휠로 다가갈 수 있습니다.">
  <div class="cam" id="cam">
 
   <!-- 앞벽: 책상 -->
@@ -92,7 +64,7 @@ button{font:inherit;color:inherit}
     <g transform="translate(800 960)"><path d="M-150 0C-170-90-150-170-120-200L120-200C150-170 170-90 150 0Z" fill="#c8a978"/><path d="M-120-200C-90-226 90-226 120-200" fill="#b8996a"/><path d="M-110-150H110M-125-100H125M-130-50H130" stroke="#a88a5e" stroke-width="3" opacity=".5"/><rect x="-60" y="-140" width="120" height="70" fill="none" stroke="#7a5c38" stroke-width="3"/><circle cx="0" cy="-105" r="16" fill="none" stroke="#7a5c38" stroke-width="3"/></g>
     <g transform="translate(560 618)" fill="var(--mute)"><rect width="70" height="6" rx="3" transform="rotate(-8)"/><ellipse cx="78" cy="-12" rx="10" ry="7"/></g>
    </svg>
-   <button class="note" id="note" type="button" aria-label="로스팅 노트 열기: 로스팅 타이쿤">
+   <button class="note" id="note" data-open type="button" aria-label="로스팅 노트 열기: 로스팅 타이쿤">
     <svg viewBox="0 0 220 96" aria-hidden="true">
      <ellipse cx="110" cy="92" rx="104" ry="6" fill="#000" opacity=".18"/>
      <polygon points="14,58 200,58 214,90 4,90" fill="var(--paper)"/>
@@ -162,137 +134,102 @@ button{font:inherit;color:inherit}
 </main>
 <button class="turn" id="tl" type="button" aria-label="왼쪽으로 돌기"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
 <button class="turn" id="tr" type="button" aria-label="오른쪽으로 돌기"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-
-<style>
-.dim{position:fixed;inset:0;z-index:8;background:rgba(20,16,12,.38);opacity:0;pointer-events:none;transition:opacity .35s}
-.dim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;z-index:9;top:0;right:0;bottom:0;width:min(580px,100%);background:var(--sheet);box-shadow:-20px 0 60px rgba(0,0,0,.18);transform:translateX(102%);transition:transform .45s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;visibility:hidden}
-.sheet.on{transform:none;visibility:visible}
-.sh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 0 clamp(20px,5vw,44px)}
-.sh small{color:var(--mute);font-size:14px}
-.x{width:44px;height:44px;border:0;border-radius:50%;background:color-mix(in srgb,var(--ink) 8%,transparent);cursor:pointer;font-size:22px;line-height:1}
-.sb{overflow-y:auto;padding:8px clamp(20px,5vw,44px) 40px}
-.sb h2{margin:6px 0 6px;font-size:clamp(32px,5vw,44px);line-height:1.05;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
-.lede{margin:0 0 22px;color:var(--mute)}
-.cover{height:170px;border-radius:6px;background:var(--acc);position:relative;overflow:hidden;margin-bottom:26px}
-.cover svg{position:absolute;inset:0;width:100%;height:100%}
-.sec{padding:16px 0;border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
-.sec h3{margin:0 0 4px;font-size:17px;font-weight:600}
-.sec p{margin:0;color:var(--mute)}
-.tbd{margin:22px 0 0;font-size:13px;color:var(--mute)}
-.log{margin:6px 0 0;font-size:13px;color:var(--mute)}
-@media(max-width:600px){.sheet{top:auto;width:100%;height:92%;border-radius:16px 16px 0 0;transform:translateY(102%)}.turn{height:52px;width:40px}}
-</style>
-<div class="dim" id="dim"></div>
-<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="ct" aria-hidden="true">
- <div class="sh"><small>사례 01</small><button class="x" id="close" type="button" aria-label="닫고 작업실로 돌아가기">×</button></div>
- <div class="sb">
-  <h2 id="ct" tabindex="-1">로스팅 타이쿤</h2>
-  <p class="lede">한 줄 소개가 들어갈 자리입니다. 무엇을 만들었고 누구를 위한 것인지 한 문장으로.</p>
-  <div class="cover"><svg viewBox="0 0 500 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150C80 146 140 130 200 96S320 40 500 30" fill="none" stroke="#fff8ef" stroke-width="3" opacity=".9"/><path d="M0 160H500" stroke="#fff8ef" opacity=".3"/></svg></div>
-  <div class="sec"><h3>시작한 이유</h3><p>어떤 불편이나 질문에서 출발했는지.</p></div>
-  <div class="sec"><h3>내가 맡은 일</h3><p>역할, 기간, 함께한 사람.</p></div>
-  <div class="sec"><h3>과정</h3><p>중요한 결정 두세 개와 그때의 판단 근거.</p></div>
-  <div class="sec"><h3>결과</h3><p>확인된 숫자나 반응, 남은 산출물.</p></div>
-  <div class="sec"><h3>그 뒤로 달라진 것</h3><p>이 일을 하고 나서 바뀐 생각이나 일하는 방식.</p></div>
-  <p class="tbd">자리 표시 문구입니다. 실제 사례 내용으로 바꿀 부분이에요.</p>
-  <p class="log" id="log"></p>
- </div>
-</aside>
-
-<script>
-{
-const $=id=>document.getElementById(id);
-const stage=$('stage'),cam=$('cam'),sheet=$('sheet'),dim=$('dim'),note=$('note');
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-// t: 0 = 방 전체를 멀리서 보는 시점, 1 = 방 안
-let yaw=reduce?-32:-58,t=0,z2=0,P=700,D=3000,vel=0,anim=null,open=false,saved=null,dragged=false,found=null;
-const t0=performance.now();
-
-const jars=['#9aa66b','#5b3a22','#7a4b2a','#a8b47a','#3e2717','#8d9a5e'];
+<script>{const $=id=>document.getElementById(id);const jars=['#9aa66b','#5b3a22','#7a4b2a','#a8b47a','#3e2717','#8d9a5e'];
 $('shelves').innerHTML=[300,470,640].map((y,r)=>`<rect x="160" y="${y}" width="820" height="14" fill="var(--wood)"/>`+
  [0,1,2,3,4,5].map(i=>`<use href="#jar" x="${190+i*128}" y="${y-118}" width="80" height="116" style="color:${jars[(i+r*2)%6]}"/>`).join('')).join('');
 
-const TILT=-24;
-function size(){
- P=innerHeight*0.84;stage.style.perspective=P+'px';
- // 방 전체(대각선 약 2260px, 기울였을 때 높이 약 1830px)가 화면에 들어오는 거리
- const sw=innerWidth*0.98/2263,sh=(innerHeight-90)*0.92/2400;
- D=P/Math.min(sw,sh);draw();
-}
-function draw(){
- const z=-D*(1-t)+z2,tl=TILT*(1-t);
- cam.style.transform=`translateY(${-innerHeight*0.09*(1-t)}px) translateZ(${P+z}px) rotateX(${tl}deg) rotateY(${yaw}deg)`;
- stage.dataset.far=t<.5?'1':'0';
-}
-const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
-function tween(to,ms,done){
- cancelAnimationFrame(anim);vel=0;
- const from={yaw,t,z2};
- if(reduce){({yaw,t,z2}={...from,...to});draw();done&&done();return}
- const s=performance.now();
- const step=n=>{const k=ease(Math.min(1,(n-s)/ms));
-  for(const key in to){const v=from[key]+(to[key]-from[key])*k;if(key==='yaw')yaw=v;else if(key==='t')t=v;else z2=v}
-  draw();k<1?anim=requestAnimationFrame(step):done&&done()};
- anim=requestAnimationFrame(step);
-}
-const near=x=>yaw+((((x-yaw)%360)+540)%360-180);
+}</script>
 
-// 드래그 / 스와이프로 돌리기, 두 손가락이나 휠로 다가가기
-const pts=new Map();let px=0,sx=0,lt=0,pinch0=0,tAt=0;
-stage.addEventListener('pointerdown',e=>{if(open)return;pts.set(e.pointerId,e.clientX+','+e.clientY);
- if(pts.size===2){const [p,q]=[...pts.values()].map(v=>v.split(',').map(Number));pinch0=Math.hypot(p[0]-q[0],p[1]-q[1]);tAt=t;return}
- dragged=false;px=sx=e.clientX;lt=performance.now();vel=0;cancelAnimationFrame(anim)});
-addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,e.clientX+','+e.clientY);
- if(pts.size===2){const [p,q]=[...pts.values()].map(v=>v.split(',').map(Number));
-  t=Math.max(0,Math.min(1,tAt+(Math.hypot(p[0]-q[0],p[1]-q[1])-pinch0)/300));dragged=true;draw();return}
- const dx=e.clientX-px;px=e.clientX;
- const d=-dx*(90/innerWidth)*(1.2+0.6*t);yaw+=d;const n=performance.now();vel=d/Math.max(8,n-lt)*16;lt=n;
- if(Math.abs(e.clientX-sx)>6){dragged=true;stage.classList.add('drag')}draw()});
-const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size)return;stage.classList.remove('drag');
- const glide=()=>{if(Math.abs(vel)<.02)return;yaw+=vel;vel*=.92;draw();anim=requestAnimationFrame(glide)};
- if(!reduce)anim=requestAnimationFrame(glide)};
-addEventListener('pointerup',up);addEventListener('pointercancel',up);
-stage.addEventListener('wheel',e=>{if(open)return;e.preventDefault();cancelAnimationFrame(anim);
- t=Math.max(0,Math.min(1,t-e.deltaY/900));draw()},{passive:false});
-
-// 사례 열기·닫기
-function show(path){
- open=true;sheet.classList.add('on');dim.classList.add('on');sheet.setAttribute('aria-hidden','false');
- if(!found){found={path,s:Math.round((performance.now()-t0)/1000)}}
- $('log').textContent=`이번 방문에서 처음 연 경로: ${found.path} · 들어온 지 ${found.s}초`;
- try{history.replaceState(null,'','#roasting-tycoon')}catch(e){}
- setTimeout(()=>$('ct').focus(),60);
-}
-let lastTrigger=null;
-function openFromNote(){
- if(open||dragged)return;saved={yaw,t,z2};
- tween({yaw:near(0),t:1,z2:260},t<.5?1300:700,()=>show('책상 위 로스팅 노트'));
-}
-function openDirect(){if(open)return;saved={yaw,t,z2};cancelAnimationFrame(anim);vel=0;show('프로젝트 바로 보기')}
-function close(){
- if(!open)return;open=false;sheet.classList.remove('on');dim.classList.remove('on');sheet.setAttribute('aria-hidden','true');
- try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
- if(saved)tween({yaw:near(saved.yaw),t:saved.t,z2:saved.z2},saved.t<.5?1200:650);
- (lastTrigger||note).focus({preventScroll:true});
-}
-note.addEventListener('click',()=>{lastTrigger=note;openFromNote()});
-$('direct').addEventListener('click',()=>{lastTrigger=$('direct');openDirect()});
-$('close').addEventListener('click',close);dim.addEventListener('click',close);
-$('tl').addEventListener('click',()=>{if(!open)tween({yaw:yaw-90},600)});
-$('tr').addEventListener('click',()=>{if(!open)tween({yaw:yaw+90},600)});
-addEventListener('keydown',e=>{
- if(e.key==='Escape')close();
- if(open)return;
- if(e.key==='ArrowLeft')tween({yaw:yaw-90},600);
- if(e.key==='ArrowRight')tween({yaw:yaw+90},600);
- if(e.key==='ArrowUp'||e.key==='+')tween({t:Math.min(1,t+.5)},500);
- if(e.key==='ArrowDown'||e.key==='-')tween({t:Math.max(0,t-.5)},500);
-});
-addEventListener('resize',size);
-size();
-if(location.hash==='#roasting-tycoon'){yaw=-32;draw();show('링크로 바로 열기')}
-else if(!reduce)setTimeout(()=>tween({yaw:-32},1800),300);
+<style>
+.book{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:72px max(12px,3vw) 20px;background:rgba(30,22,14,0);visibility:hidden;transition:background .5s,visibility 0s .6s}
+.book.on{background:rgba(30,22,14,.45);visibility:visible;transition:background .5s}
+.spread{position:relative;width:min(1180px,100%);max-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--pg);box-shadow:0 30px 80px rgba(0,0,0,.35);border-radius:4px;overflow:hidden;
+ transform:perspective(1400px) rotateX(55deg) scale(.25);opacity:0;transform-origin:50% 80%;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.book.on .spread{transform:none;opacity:1}
+.pg{position:relative;padding:clamp(22px,4vw,56px);overflow-y:auto;max-height:calc(100dvh - 92px);
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.pg+.pg{border-left:1px solid rgba(0,0,0,.12);box-shadow:inset 18px 0 24px -20px rgba(0,0,0,.25)}
+.hand{font-family:Gaegu,"IBM Plex Sans KR",cursive;color:var(--pen)}
+.pg .k{font-size:20px;margin:0}
+.pg h2{margin:6px 0 10px;font-size:clamp(38px,5vw,60px);line-height:1.05;letter-spacing:-.02em}
+.pg .lede{margin:0 0 18px;opacity:.75}
+.curve{width:100%;height:auto;display:block;margin:8px 0}
+.memo{font-size:21px;line-height:1.3;transform:rotate(-2deg);margin:6px 0 0}
+.sec{padding:12px 0;border-bottom:1px dashed rgba(0,0,0,.2)}
+.sec h3{margin:0 0 2px;font-size:16px}.sec p{margin:0;opacity:.7}
+.small{font-size:13px;opacity:.6;margin:16px 0 0}
+.shut{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.08);cursor:pointer;font-size:22px;z-index:2}
+.tape{position:absolute;top:-8px;left:40%;width:110px;height:26px;background:rgba(217,98,43,.35);transform:rotate(-4deg)}
+@media(max-width:760px){.spread{grid-template-columns:minmax(0,1fr);overflow-y:auto;max-height:100%}.pg{max-height:none;overflow:visible}.pg+.pg{border-left:0;border-top:1px dashed rgba(0,0,0,.2);box-shadow:none}}
+</style>
+<style>
+.layer{position:fixed;inset:0;z-index:30;background:var(--read);overflow-y:auto;clip-path:inset(100% 0 0 0);transition:clip-path .6s cubic-bezier(.7,0,.2,1);visibility:hidden}
+.layer.on{clip-path:inset(0);visibility:visible}
+.lx{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px max(16px,4vw);background:var(--read);border-bottom:2px solid var(--rule);z-index:1;font-size:14px}
+.lx button{min-height:44px;padding:0 16px;border:2px solid var(--rule);border-radius:0;background:none;cursor:pointer;font-weight:600}
+.lx button:hover{background:var(--rule);color:var(--read)}
+.doc{max-width:1240px;margin:0 auto;padding:clamp(28px,5vw,72px) max(16px,4vw) 80px}
+.doc .k{font-size:14px;margin:0 0 12px}
+.doc h2{margin:0;font-size:clamp(48px,10vw,132px);line-height:.95;font-weight:600;letter-spacing:-.04em}
+.doc .lede{max-width:30ch;font-size:clamp(19px,2.2vw,26px);line-height:1.4;margin:28px 0 40px}
+.idx a,.idx div{display:grid;grid-template-columns:4ch minmax(0,1fr) auto;gap:16px;align-items:baseline;padding:22px 0;border-top:2px solid var(--rule);color:inherit;text-decoration:none}
+.idx a:hover .n{color:var(--acc)}
+.idx .n{font-size:clamp(34px,6vw,72px);font-weight:600;letter-spacing:-.03em;line-height:1}
+.idx .i{font-size:13px;opacity:.6}
+.idx div{opacity:.3}
+</style>
+<section class="layer" id="index" role="dialog" aria-modal="true" aria-label="프로젝트 목록" aria-hidden="true">
+ <div class="lx"><span>프로젝트</span><button type="button" data-close>작업실로 돌아가기</button></div>
+ <div class="doc idx">
+  <a href="#" id="toCase"><span class="i">01</span><span class="n">로스팅 타이쿤</span><span class="i">게임 · 기획</span></a>
+  <div><span class="i">02</span><span class="n">다음 사례 자리</span><span class="i"></span></div>
+  <div><span class="i">03</span><span class="n">다음 사례 자리</span><span class="i"></span></div>
+ </div>
+</section>
+<div class="book" id="book" role="dialog" aria-modal="true" aria-labelledby="ct" aria-hidden="true">
+ <div class="spread">
+  <button class="shut" type="button" data-close aria-label="노트 덮고 작업실로 돌아가기">×</button>
+  <div class="pg">
+   <span class="tape" aria-hidden="true"></span>
+   <p class="k hand">사례 01 · 예시</p>
+   <h2 id="ct" tabindex="-1">로스팅 타이쿤</h2>
+   <p class="lede">한 줄 소개가 들어갈 자리입니다. 무엇을 만들었고 누구를 위한 것인지 한 문장으로.</p>
+   <svg class="curve" viewBox="0 0 480 220" aria-hidden="true">
+    <path d="M30 200H460M30 20V200" stroke="currentColor" opacity=".35" fill="none"/>
+    <path d="M30 190C100 186 150 160 210 118S330 50 460 42" fill="none" stroke="#d9622b" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="300" cy="66" r="7" fill="none" stroke="var(--pen)" stroke-width="2.5"/>
+    <path d="M308 60l40-26" stroke="var(--pen)" stroke-width="2"/>
+   </svg>
+   <p class="memo hand">여기에 이 프로젝트의 핵심 장면 하나 →</p>
+   <dl class="hand" style="font-size:19px;margin:18px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px"><dt>분야</dt><dd style="margin:0">게임 · 기획</dd><dt>기간</dt><dd style="margin:0">기간 자리</dd><dt>역할</dt><dd style="margin:0">역할 자리</dd></dl>
+  </div>
+  <div class="pg">
+   <section class="sec"><h3>시작한 이유</h3><p>어떤 불편이나 질문에서 출발했는지.</p></section><section class="sec"><h3>내가 맡은 일</h3><p>역할, 기간, 함께한 사람.</p></section><section class="sec"><h3>과정</h3><p>중요한 결정 두세 개와 그때의 판단 근거.</p></section><section class="sec"><h3>결과</h3><p>확인된 숫자나 반응, 남은 산출물.</p></section><section class="sec"><h3>그 뒤로 달라진 것</h3><p>이 일을 하고 나서 바뀐 생각이나 일하는 방식.</p></section>
+   <p class="small">예시 사례와 자리 표시 문구입니다. 실제 내용은 아카이브에서 정리해 넣습니다.</p>
+   <p class="small" id="log"></p>
+  </div>
+ </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const b=$('book');
+const idx=$('index');let shown=null;
+const log=info=>$('log').textContent=`처음 연 경로: ${info.first.path} · 들어온 지 ${info.first.s}초`;
+const openBook=()=>{shown=b;b.classList.add('on');b.setAttribute('aria-hidden','false');setTimeout(()=>$('ct').focus(),120)};
+const openIdx=()=>{shown=idx;idx.classList.add('on');idx.setAttribute('aria-hidden','false');setTimeout(()=>$('toCase').focus(),120)};
+const shut=el=>{el.classList.remove('on');el.setAttribute('aria-hidden','true')};
+window.view={
+ focus:{yaw:0,t:1,z2:360},
+ show(info,how){log(info);how==='direct'?openIdx():openBook()},
+ hide(done){shut(shown);shown=null;setTimeout(done,450)},
+};
+// 목록에서 고른 사례도 같은 노트로 연다
+$('toCase').addEventListener('click',e=>{e.preventDefault();shut(idx);openBook()});
+document.querySelectorAll('[data-close]').forEach(x=>x.addEventListener('click',()=>window.room.close()));
+b.addEventListener('click',e=>{if(e.target===b)window.room.close()});
 }
 </script>
+<script src="variants/engine.js"></script>
 </body>
+</html>

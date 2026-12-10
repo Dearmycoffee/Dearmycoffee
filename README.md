@@ -5,7 +5,7 @@
 **지금 만드는 것: 이면 아카이브**
 작업실을 돌려 보고 물건을 눌러 프로젝트를 발견하는 웹 아카이브입니다. 첫 프로토타입은 작업실 한 공간과 로스팅 노트 하나로 시작합니다.
 
-- 프로토타입: `index.html`
+- 프로토타입: `index.html` (스타일 시안 비교: `variants/`)
 - 기획과 결정: [docs/brief.md](docs/brief.md)
 - 같이 작업하는 규칙: [AGENTS.md](AGENTS.md)
 - 변경 기록: [docs/changelog.md](docs/changelog.md)
