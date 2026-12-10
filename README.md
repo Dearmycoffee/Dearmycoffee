@@ -7,6 +7,7 @@
 
 - 프로토타입: `index.html` (스타일 시안 비교: `variants/`)
 - 기획과 결정: [docs/brief.md](docs/brief.md)
+- 노트 구조 안내: [docs/note-structure.md](docs/note-structure.md)
 - 같이 작업하는 규칙: [AGENTS.md](AGENTS.md)
 - 변경 기록: [docs/changelog.md](docs/changelog.md)
 

@@ -55,9 +55,9 @@ const room=window.room={
  isOpen:()=>open,
  fromNote(el){if(open||dragged)return;trigger=el;saved={yaw,t,z2};open=true;
   const f=(V.focusFor&&V.focusFor(el))||FOCUS;
-  tween({yaw:near(f.yaw),t:f.t,z2:f.z2},t<.5?1300:700,()=>V.show(info('책상 위 로스팅 노트'),'note'))},
+  tween({yaw:near(f.yaw),t:f.t,z2:f.z2},t<.5?1300:700,()=>V.show(info(el.dataset.label||'책상 위 로스팅 노트'),'note',el))},
  direct(el,path){if(open)return;trigger=el;saved={yaw,t,z2};open=true;cancelAnimationFrame(anim);vel=0;
-  V.show(info(path||'프로젝트 바로 보기'),'direct')},
+  V.show(info(path||'프로젝트 바로 보기'),'direct',el)},
  close(){if(!open)return;
   V.hide(()=>{open=false;if(saved)tween({yaw:near(saved.yaw),t:saved.t,z2:saved.z2},saved.t<.5?1200:650);
    trigger&&trigger.focus({preventScroll:true})})},

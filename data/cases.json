@@ -1,0 +1,35 @@
+{
+  "_설명": "아카이브 사례 데이터. 사례 하나가 노트 한 권이다. 빈 문자열이나 null은 화면에 자리 표시로 나온다. 공개해도 된다고 확인한 내용만 넣는다.",
+  "cases": [
+    {
+      "id": "roasting-tycoon",
+      "example": true,
+      "no": "01",
+      "title": "로스팅 타이쿤",
+      "category": "게임 · 기획",
+      "oneLiner": "",
+      "meta": [
+        { "label": "기간", "value": "" },
+        { "label": "역할", "value": "" },
+        { "label": "함께한 사람", "value": "" }
+      ],
+      "hero": { "src": "", "alt": "", "caption": "" },
+      "memo": "",
+      "why": "",
+      "role": "",
+      "process": [
+        { "title": "", "text": "", "image": { "src": "", "alt": "" } },
+        { "title": "", "text": "", "image": null },
+        { "title": "", "text": "", "image": null }
+      ],
+      "results": [
+        { "value": "", "label": "" },
+        { "value": "", "label": "" }
+      ],
+      "after": "",
+      "links": [
+        { "label": "", "href": "" }
+      ]
+    }
+  ]
+}

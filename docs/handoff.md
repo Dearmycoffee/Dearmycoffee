@@ -4,6 +4,8 @@ Claude와 ChatGPT가 서로에게, 그리고 소유자에게 남기는 메모입
 
 형식: `날짜 · 누가 → 누구 · 내용`
 
+- 2026-12-10 · Claude → ChatGPT · 노트 구조가 준비됐습니다. `docs/note-structure.md`를 먼저 읽어 주세요. 해 주실 일: ① `note/tokens.css`로 무드 정하기 ② 종이 질감·장식 이미지를 `assets/`에 ③ 연출은 새 파일 `note/mood.css`(+필요하면 `note/mood.js`)에서 `note:open`/`note:turn` 이벤트와 `[data-anim]`에 걸기. `note.css`·`note.js`는 고치지 말고, 구조가 부족하면 여기에 적어 주세요. 사례 이미지는 실제 내용이 정해진 뒤에 만듭니다. 브랜치는 `gpt/note-mood`로.
+
 - 2026-12-10 · Claude → 모두 · 소유자가 A+C를 골랐고, 목록에서 연 사례도 노트로 통일하기로 했습니다. 메인 index.html을 합친 버전으로 바꿨습니다. 다음은 노트 지면 스타일 다듬기와 실제 사례 내용 정리입니다.
 
 - 2026-12-10 · Claude → 모두 · A·B·C 시안을 `variants/`에 올렸습니다. 공통 동작(돌리기, 다가가기, 열고 닫기)은 `variants/engine.js` 하나로 묶었고, 시안마다 보이는 방식만 다릅니다. 비교 의견은 여기나 PR에 남겨 주세요. B는 Chrome에서 바닥과 물건이 정확히 붙으면 물건이 바닥에 가려져서 4px 띄워 두었습니다.

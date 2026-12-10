@@ -1,0 +1,35 @@
+/* 노트 무드 토큰
+   색, 글꼴, 질감, 그림자처럼 "느낌"을 정하는 값은 모두 여기에만 둔다.
+   무드를 바꿀 때는 이 파일과 assets/만 고치면 되고, note.css·note.js는 건드리지 않아도 된다. */
+:root{
+  /* 종이 */
+  --note-paper: light-dark(#f7f1e3, #2a2620);
+  --note-paper-edge: rgba(0,0,0,.12);
+  --note-grid: light-dark(rgba(80,110,140,.13), rgba(200,190,170,.08));
+  --note-grid-size: 24px;
+  --note-texture: none;            /* 종이 질감 이미지: url("../assets/paper.webp") */
+
+  /* 글자 */
+  --note-ink: light-dark(#211d19, #efe9df);
+  --note-ink-soft: light-dark(rgba(33,29,25,.68), rgba(239,233,223,.7));
+  --note-pen: light-dark(#2b3a67, #b9c6f0);   /* 손글씨 메모 색 */
+  --note-accent: #d9622b;                      /* 로스팅 주황 */
+  --note-font: "IBM Plex Sans KR", system-ui, sans-serif;
+  --note-font-hand: "Gaegu", "IBM Plex Sans KR", cursive;
+  --note-title-size: clamp(36px, 4.6vw, 58px);
+
+  /* 이미지 자리 */
+  --note-slot-bg: light-dark(rgba(43,58,103,.06), rgba(185,198,240,.08));
+  --note-slot-line: light-dark(rgba(43,58,103,.35), rgba(185,198,240,.35));
+  --note-photo-border: 8px solid #fff;         /* 사진을 붙인 느낌. 없애려면 none */
+
+  /* 장식 */
+  --note-tape: rgba(217,98,43,.35);
+  --note-shadow: 0 30px 80px rgba(0,0,0,.35);
+  --note-radius: 4px;
+  --note-dim: rgba(30,22,14,.45);              /* 노트 뒤 방을 어둡게 */
+
+  /* 움직임 */
+  --note-open-ms: 700ms;
+  --note-turn-ms: 450ms;
+}
