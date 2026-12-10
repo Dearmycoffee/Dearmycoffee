@@ -89,12 +89,27 @@ function fromHash(){const i=walls.findIndex(w=>w.id===location.hash.slice(1));go
 addEventListener('hashchange',fromHash);
 
 function setMode(m,first){
- mode=m;body.dataset.mode=m;
+ mode=m;body.dataset.mode=m;Sound.mode(m);
  $$('.set').forEach(s=>s.classList.toggle('is-on',s.dataset.mode===m));
  $('#modeName').textContent=MODES[m].name;$('#lampText').textContent=MODES[m].lamp;
  $('#lampBtn').setAttribute('aria-pressed',m==='jazz');
  refreshTabs();
 }
+
+/* 소리: 기본은 꺼짐. 켜면 지금 모드의 음악, 모드를 바꾸면 2초 동안 바꿔 넘긴다 */
+const Sound=(()=>{
+ const tr={jazz:new Audio('assets/audio/jazz.mp3'),ux:new Audio('assets/audio/ux.mp3')},VOL=.55;
+ for(const a of Object.values(tr)){a.loop=true;a.preload='none';a.volume=0}
+ let on=false,cur='jazz',raf=0;
+ function fade(){cancelAnimationFrame(raf);let t0=performance.now();const from=Object.fromEntries(Object.entries(tr).map(([k,a])=>[k,a.volume]));
+  const step=now=>{const p=Math.min(1,(now-t0)/(reduce?1:2000));
+   for(const [k,a] of Object.entries(tr)){const to=on&&k===cur?VOL:0;a.volume=Math.min(1,Math.max(0,from[k]+(to-from[k])*p));if(p===1&&to===0&&!a.paused)a.pause()}
+   if(p<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+ function play(){const a=tr[cur];if(on&&a.paused)a.play().catch(()=>{on=false;ui()})}
+ function ui(){const b=$('#soundBtn');b.setAttribute('aria-pressed',on);$('#soundText').textContent=on?'소리 끄기':'소리 켜기'}
+ $('#soundBtn').addEventListener('click',()=>{on=!on;ui();play();fade()});
+ return{mode(m){cur=m;play();fade()}};
+})();
 
 /* 물건을 누르면 */
 function act(h){
