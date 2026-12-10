@@ -5,3 +5,4 @@
 - 2026-12-10 · Claude · 저장소 시작: README, AGENTS.md(공개 저장소 개인정보 규칙 포함), brief, 스크린샷.
 - 2026-12-10 · Claude · brief에 배포 계획 추가, 주고받는 메모(docs/handoff.md) 시작.
 - 2026-12-10 · Claude · brief에 스타일 방향(Taha + 6G, 3D와 2D 섞기)과 섞는 방법 후보 기록.
+- 2026-12-10 · Claude · 스타일 시안 A·B·C(variants/)와 공통 엔진 추가. 로스팅 타이쿤은 예시 사례로 명시.

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이면 아카이브 작업실 · 시안 A</title>
+<meta name="claude:search" content="작업실 3D 방을 돌려 보고 물건을 눌러 프로젝트를 여는 포트폴리오 시안. 공간은 3D 일러스트, 읽는 화면은 흰 종이 위 큰 글자의 평면 편집 디자인. 프로젝트 목록도 평면 인덱스로 열린다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+/* VOICE 조용한 작업실과 잘 짜인 잡지 / IDEA 방은 3D 디오라마, 읽는 것은 평면 인쇄물 / PICTURE 방 전체
+   COLOUR 종이색 방, 흰 읽기 화면, 로스팅 주황 하나 / TYPE IBM Plex Sans KR, 큰 제목 / LAYOUT 방 위에 전체 화면 레이어 */
+:root{color-scheme:light dark;
+--wall:light-dark(#ece5d8,#26231f);--wall2:light-dark(#e4dccd,#211e1b);--base:light-dark(#d6ccbb,#1a1816);
+--floor:light-dark(#c9a57c,#3a2c20);--floor2:light-dark(#bf9a70,#33271c);--ceil:light-dark(#f3eee6,#1d1b18);
+--wood:light-dark(#a8744a,#6e4a2e);--woodD:light-dark(#8c5f3b,#55381f);--frame:light-dark(#f8f5ef,#3a3631);
+--sky:light-dark(#cfe0e6,#18233a);--ink:light-dark(#1f1c19,#efe9df);--mute:light-dark(#6f675d,#a59c90);
+--paper:light-dark(#fbf8f2,#d9d1c3);--acc:#d9622b;--accD:#a9461b;--glass:light-dark(#d8e4e2,#4a5654);
+--light:light-dark(rgba(255,226,160,.35),rgba(255,206,120,.42));--sheet:light-dark(#fbf8f2,#1c1a17);--out:light-dark(#d8d0c2,#12100e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--bg:var(--out);--chip:rgba(0,0,0,.07);--read:light-dark(#f6f4ef,#141311);--rule:light-dark(#1f1c19,#efe9df)}
+body{background:var(--out);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif}
+.note{position:absolute;left:690px;top:548px;width:220px;height:96px;padding:0;border:0;background:none;cursor:pointer;transition:transform .25s}
+.note svg{position:relative;display:block;width:100%;height:100%;overflow:visible}
+.note::before{content:"";position:absolute;inset:-34px -30px -10px;border-radius:50%;background:radial-gradient(closest-side,rgba(217,98,43,.38),transparent);animation:breathe 2.8s ease-in-out infinite}
+.note::after{content:"";position:absolute;inset:-60px -50px -30px}
+.note:hover{transform:translateY(-8px) rotate(-1.5deg)}
+.note:hover::before{opacity:1;animation:none}
+@keyframes breathe{0%,100%{opacity:.25}50%{opacity:.85}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="mark">이면 아카이브 <span>작업실</span></div>
+  <nav class="sw" aria-label="스타일 시안"><a href="a.html" aria-current=page>A</a><a href="b.html">B</a><a href="c.html">C</a></nav>
+  <button class="go" id="direct" type="button">프로젝트 바로 보기</button>
+</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="jar" viewBox="0 0 90 130"><rect x="22" y="0" width="46" height="16" rx="3" fill="var(--woodD)"/><rect x="6" y="14" width="78" height="114" rx="14" fill="var(--glass)" opacity=".55"/><rect x="12" y="44" width="66" height="78" rx="10" fill="currentColor"/><rect x="14" y="20" width="10" height="96" rx="5" fill="#fff" opacity=".35"/></symbol>
+<symbol id="card" viewBox="0 0 110 140"><rect width="110" height="140" fill="var(--paper)"/><rect x="14" y="18" width="70" height="8" fill="var(--mute)" opacity=".5"/><rect x="14" y="36" width="82" height="5" fill="var(--mute)" opacity=".3"/><rect x="14" y="48" width="60" height="5" fill="var(--mute)" opacity=".3"/><rect x="14" y="60" width="76" height="5" fill="var(--mute)" opacity=".3"/><circle cx="55" cy="6" r="6" fill="var(--accD)"/></symbol>
+</defs></svg>
+<main class="stage" id="stage" aria-label="작업실. 드래그하거나 좌우 화살표 키로 돌려 보고, 위아래 키나 휠로 다가갈 수 있습니다.">
+ <div class="cam" id="cam">
+
+  <!-- 앞벽: 책상 -->
+  <div class="face" style="transform:rotateY(0deg) translateZ(-800px)">
+   <svg viewBox="0 0 1600 1000" aria-hidden="true">
+    <rect width="1600" height="1000" fill="var(--wall)"/><rect y="960" width="1600" height="40" fill="var(--base)"/>
+    <rect x="590" y="140" width="420" height="330" fill="var(--sky)"/>
+    <circle cx="900" cy="230" r="40" fill="var(--paper)" opacity=".5"/>
+    <rect x="590" y="140" width="420" height="330" fill="none" stroke="var(--frame)" stroke-width="16"/>
+    <path d="M800 140V470M590 305H1010" stroke="var(--frame)" stroke-width="10"/>
+    <rect x="570" y="470" width="460" height="16" fill="var(--frame)"/>
+    <g transform="translate(1080 190)"><rect width="230" height="170" fill="var(--paper)"/><path d="M20 140C60 132 80 110 110 80S170 40 210 34" fill="none" stroke="var(--accD)" stroke-width="3"/><path d="M20 150H210M20 20V150" stroke="var(--mute)" stroke-width="2" opacity=".6"/><circle cx="115" cy="-6" r="7" fill="var(--mute)"/></g>
+    <g transform="translate(300 230)"><rect width="200" height="12" fill="var(--wood)"/><use href="#jar" x="20" y="-74" width="50" height="72" style="color:#9aa66b"/><use href="#jar" x="80" y="-74" width="50" height="72" style="color:#5b3a22"/><rect x="146" y="-58" width="30" height="58" fill="var(--mute)" opacity=".4"/></g>
+    <polygon points="520,470 400,640 700,640" fill="var(--light)"/>
+    <path d="M470 636L450 520L520 466" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>
+    <path d="M500 448l58 22-22 30z" fill="var(--ink)"/><ellipse cx="470" cy="636" rx="40" ry="8" fill="var(--ink)"/>
+    <rect x="360" y="640" width="880" height="26" fill="var(--wood)"/><rect x="380" y="666" width="840" height="44" fill="var(--woodD)"/>
+    <rect x="396" y="710" width="22" height="250" fill="var(--woodD)"/><rect x="1182" y="710" width="22" height="250" fill="var(--woodD)"/>
+    <g transform="translate(980 580)"><rect width="56" height="60" rx="6" fill="var(--paper)"/><path d="M56 16h12a12 12 0 0 1 0 26H56" fill="none" stroke="var(--paper)" stroke-width="8"/><path d="M16-12c-8-12 8-18 0-32M34-12c-8-12 8-18 0-32" stroke="var(--mute)" stroke-width="3" fill="none" opacity=".5"/></g>
+    <g transform="translate(1080 600)"><rect width="110" height="40" rx="4" fill="var(--ink)"/><rect x="10" y="10" width="44" height="18" fill="#7fd1a8" opacity=".8"/><rect x="30" y="-14" width="50" height="14" rx="3" fill="var(--mute)"/></g>
+    <g transform="translate(800 960)"><path d="M-150 0C-170-90-150-170-120-200L120-200C150-170 170-90 150 0Z" fill="#c8a978"/><path d="M-120-200C-90-226 90-226 120-200" fill="#b8996a"/><path d="M-110-150H110M-125-100H125M-130-50H130" stroke="#a88a5e" stroke-width="3" opacity=".5"/><rect x="-60" y="-140" width="120" height="70" fill="none" stroke="#7a5c38" stroke-width="3"/><circle cx="0" cy="-105" r="16" fill="none" stroke="#7a5c38" stroke-width="3"/></g>
+    <g transform="translate(560 618)" fill="var(--mute)"><rect width="70" height="6" rx="3" transform="rotate(-8)"/><ellipse cx="78" cy="-12" rx="10" ry="7"/></g>
+   </svg>
+   <button class="note" id="note" data-open type="button" aria-label="로스팅 노트 열기: 로스팅 타이쿤">
+    <svg viewBox="0 0 220 96" aria-hidden="true">
+     <ellipse cx="110" cy="92" rx="104" ry="6" fill="#000" opacity=".18"/>
+     <polygon points="14,58 200,58 214,90 4,90" fill="var(--paper)"/>
+     <path d="M8 84H210M10 80H208" stroke="var(--mute)" stroke-width="1.2" opacity=".5"/>
+     <polygon points="22,8 196,4 206,62 12,66" fill="var(--acc)"/>
+     <polygon points="22,8 34,8 24,65 12,66" fill="var(--accD)"/>
+     <rect x="170" y="5" width="7" height="60" fill="var(--ink)" opacity=".75" transform="skewX(6)"/>
+     <text x="52" y="34" font-family="IBM Plex Sans KR,sans-serif" font-size="15" font-weight="600" fill="#fff8ef">ROASTING NOTE</text>
+     <text x="52" y="52" font-family="IBM Plex Sans KR,sans-serif" font-size="11" fill="#fff8ef" opacity=".8">No. 01</text>
+    </svg>
+   </button>
+  </div>
+
+  <!-- 오른벽: 선반과 로스터 -->
+  <div class="face" style="transform:rotateY(-90deg) translateZ(-800px)">
+   <svg viewBox="0 0 1600 1000" aria-hidden="true">
+    <rect width="1600" height="1000" fill="var(--wall2)"/><rect y="960" width="1600" height="40" fill="var(--base)"/>
+    <g id="shelves"></g>
+    <g transform="translate(1100 560)">
+     <rect x="60" y="-300" width="34" height="300" fill="var(--mute)"/>
+     <path d="M110 40L150 -40H230L270 40Z" fill="var(--ink)" opacity=".85"/>
+     <rect x="40" y="40" width="300" height="220" rx="18" fill="var(--ink)"/>
+     <circle cx="190" cy="150" r="74" fill="var(--wall2)" opacity=".15"/><circle cx="190" cy="150" r="58" fill="none" stroke="var(--acc)" stroke-width="5" opacity=".7"/>
+     <rect x="20" y="260" width="340" height="140" fill="var(--woodD)"/>
+     <ellipse cx="190" cy="430" rx="150" ry="14" fill="#000" opacity=".12"/>
+    </g>
+   </svg>
+  </div>
+
+  <!-- 뒷벽: 문과 코르크보드 -->
+  <div class="face" style="transform:rotateY(180deg) translateZ(-800px)">
+   <svg viewBox="0 0 1600 1000" aria-hidden="true">
+    <rect width="1600" height="1000" fill="var(--wall)"/><rect y="960" width="1600" height="40" fill="var(--base)"/>
+    <rect x="640" y="250" width="320" height="710" fill="var(--wood)"/><rect x="640" y="250" width="320" height="710" fill="none" stroke="var(--frame)" stroke-width="14"/>
+    <rect x="680" y="300" width="240" height="260" fill="var(--woodD)" opacity=".35"/><rect x="680" y="610" width="240" height="300" fill="var(--woodD)" opacity=".35"/>
+    <circle cx="920" cy="610" r="11" fill="var(--paper)"/>
+    <rect x="130" y="260" width="400" height="290" fill="#b98b5c"/>
+    <use href="#card" x="160" y="290" width="110" height="140" transform="rotate(-3 215 360)"/>
+    <use href="#card" x="290" y="300" width="110" height="140"/>
+    <use href="#card" x="400" y="286" width="110" height="140" transform="rotate(4 455 356)"/>
+    <rect x="180" y="460" width="150" height="70" fill="var(--paper)"/>
+    <g transform="translate(1140 300)"><circle r="10" fill="var(--ink)"/><path d="M-60 20H60L80 360H-80Z" fill="var(--ink)" opacity=".85"/><path d="M-40 20Q0 -10 40 20" stroke="var(--ink)" stroke-width="6" fill="none"/><rect x="-46" y="150" width="92" height="56" fill="var(--wall)" opacity=".2"/></g>
+   </svg>
+  </div>
+
+  <!-- 왼벽: 향미 포스터와 화분 -->
+  <div class="face" style="transform:rotateY(90deg) translateZ(-800px)">
+   <svg viewBox="0 0 1600 1000" aria-hidden="true">
+    <rect width="1600" height="1000" fill="var(--wall2)"/><rect y="960" width="1600" height="40" fill="var(--base)"/>
+    <rect x="480" y="150" width="480" height="560" fill="var(--paper)"/>
+    <g transform="translate(720 400)" fill="none" stroke-width="56">
+     <circle r="150" stroke="#c9503a" stroke-dasharray="186 756" stroke-dashoffset="0.0"/><circle r="150" stroke="#e39a3b" stroke-dasharray="186 756" stroke-dashoffset="-188.5"/><circle r="150" stroke="#b7b24a" stroke-dasharray="186 756" stroke-dashoffset="-377.0"/><circle r="150" stroke="#7d5a3c" stroke-dasharray="186 756" stroke-dashoffset="-565.5"/><circle r="150" stroke="#9c6fa3" stroke-dasharray="186 756" stroke-dashoffset="-754.0"/>
+     <circle r="82" stroke="var(--wall2)" stroke-width="40" opacity=".6"/>
+    </g>
+    <rect x="530" y="620" width="200" height="12" fill="var(--mute)" opacity=".5"/><rect x="530" y="646" width="130" height="8" fill="var(--mute)" opacity=".3"/>
+    <g transform="translate(1250 960)">
+     <path d="M-60 0L-46-150H46L60 0Z" fill="#b2603c"/>
+     <g fill="#5f8a4e"><path d="M0-150C-40-260-140-300-160-280C-120-250-60-220 0-150Z"/><path d="M0-150C30-280 120-340 150-320C110-280 60-220 0-150Z"/><path d="M0-150C-10-300 20-400 40-420C50-360 30-260 0-150Z" fill="#4c7740"/></g>
+    </g>
+    <g transform="translate(180 760)" fill="var(--woodD)"><rect width="200" height="22"/><rect x="18" y="22" width="16" height="178"/><rect x="166" y="22" width="16" height="178"/></g>
+   </svg>
+  </div>
+
+  <div class="face flat" style="transform:rotateX(90deg) translateZ(-500px);background:repeating-linear-gradient(90deg,var(--floor) 0 158px,var(--floor2) 158px 160px)"></div>
+  <div class="face flat" style="transform:rotateX(-90deg) translateZ(-500px);background:radial-gradient(circle at 50% 50%,var(--paper),var(--ceil) 40%)"></div>
+ </div>
+</main>
+<button class="turn" id="tl" type="button" aria-label="왼쪽으로 돌기"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="turn" id="tr" type="button" aria-label="오른쪽으로 돌기"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<script>{const $=id=>document.getElementById(id);const jars=['#9aa66b','#5b3a22','#7a4b2a','#a8b47a','#3e2717','#8d9a5e'];
+$('shelves').innerHTML=[300,470,640].map((y,r)=>`<rect x="160" y="${y}" width="820" height="14" fill="var(--wood)"/>`+
+ [0,1,2,3,4,5].map(i=>`<use href="#jar" x="${190+i*128}" y="${y-118}" width="80" height="116" style="color:${jars[(i+r*2)%6]}"/>`).join('')).join('');
+
+}</script>
+
+<style>
+.layer{position:fixed;inset:0;z-index:30;background:var(--read);overflow-y:auto;clip-path:inset(100% 0 0 0);transition:clip-path .6s cubic-bezier(.7,0,.2,1);visibility:hidden}
+.layer.on{clip-path:inset(0);visibility:visible}
+.lx{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px max(16px,4vw);background:var(--read);border-bottom:2px solid var(--rule);z-index:1;font-size:14px}
+.lx button{min-height:44px;padding:0 16px;border:2px solid var(--rule);border-radius:0;background:none;cursor:pointer;font-weight:600}
+.lx button:hover{background:var(--rule);color:var(--read)}
+.doc{max-width:1240px;margin:0 auto;padding:clamp(28px,5vw,72px) max(16px,4vw) 80px}
+.doc .k{font-size:14px;margin:0 0 12px}
+.doc h2{margin:0;font-size:clamp(48px,10vw,132px);line-height:.95;font-weight:600;letter-spacing:-.04em}
+.doc .lede{max-width:30ch;font-size:clamp(19px,2.2vw,26px);line-height:1.4;margin:28px 0 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,4vw,64px);border-top:2px solid var(--rule);padding-top:24px}
+dl{margin:0;display:grid;gap:14px;align-content:start}
+dt{font-size:13px;opacity:.6}dd{margin:0;font-weight:500}
+.fig{aspect-ratio:16/7;background:var(--acc);margin-bottom:8px;position:relative}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.sec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;padding:18px 0;border-top:1px solid color-mix(in srgb,var(--rule) 25%,transparent)}
+.sec h3{margin:0;font-size:17px}.sec p{margin:0;opacity:.7}
+.small{font-size:13px;opacity:.6;margin-top:28px}
+.idx a,.idx div{display:grid;grid-template-columns:4ch minmax(0,1fr) auto;gap:16px;align-items:baseline;padding:22px 0;border-top:2px solid var(--rule);color:inherit;text-decoration:none}
+.idx a:hover .n{color:var(--acc)}
+.idx .n{font-size:clamp(34px,6vw,72px);font-weight:600;letter-spacing:-.03em;line-height:1}
+.idx .i{font-size:13px;opacity:.6}
+.idx div{opacity:.3}
+@media(max-width:700px){.grid,.sec{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="layer" id="case" role="dialog" aria-modal="true" aria-labelledby="ct" aria-hidden="true">
+ <div class="lx"><span>사례 01 · 예시</span><button type="button" data-close>작업실로 돌아가기</button></div>
+ <article class="doc">
+  <h2 id="ct" tabindex="-1">로스팅 타이쿤</h2>
+  <p class="lede">한 줄 소개가 들어갈 자리입니다. 무엇을 만들었고 누구를 위한 것인지 한 문장으로.</p>
+  <div class="grid">
+   <dl><div><dt>분야</dt><dd>게임 · 기획</dd></div><div><dt>기간</dt><dd>기간 자리</dd></div><div><dt>역할</dt><dd>역할 자리</dd></div></dl>
+   <div>
+    <div class="fig"><svg viewBox="0 0 800 350" preserveAspectRatio="none" aria-hidden="true"><path d="M0 320C160 312 260 280 380 200S620 70 800 56" fill="none" stroke="#fff8ef" stroke-width="4"/></svg></div>
+    <section class="sec"><h3>시작한 이유</h3><p>어떤 불편이나 질문에서 출발했는지.</p></section><section class="sec"><h3>내가 맡은 일</h3><p>역할, 기간, 함께한 사람.</p></section><section class="sec"><h3>과정</h3><p>중요한 결정 두세 개와 그때의 판단 근거.</p></section><section class="sec"><h3>결과</h3><p>확인된 숫자나 반응, 남은 산출물.</p></section><section class="sec"><h3>그 뒤로 달라진 것</h3><p>이 일을 하고 나서 바뀐 생각이나 일하는 방식.</p></section>
+    <p class="small">예시 사례와 자리 표시 문구입니다. 실제 내용은 아카이브에서 정리해 넣습니다.</p>
+    <p class="small" id="log"></p>
+   </div>
+  </div>
+ </article>
+</section>
+<section class="layer" id="index" role="dialog" aria-modal="true" aria-label="프로젝트 목록" aria-hidden="true">
+ <div class="lx"><span>프로젝트</span><button type="button" data-close>작업실로 돌아가기</button></div>
+ <div class="doc idx">
+  <a href="#" id="toCase"><span class="i">01</span><span class="n">로스팅 타이쿤</span><span class="i">게임 · 기획</span></a>
+  <div><span class="i">02</span><span class="n">다음 사례 자리</span><span class="i"></span></div>
+  <div><span class="i">03</span><span class="n">다음 사례 자리</span><span class="i"></span></div>
+ </div>
+</section>
+<script>
+{
+const $=id=>document.getElementById(id);
+let cur=null;
+const on=(el)=>{cur=el;el.classList.add('on');el.setAttribute('aria-hidden','false');setTimeout(()=>(el.querySelector('h2')||el.querySelector('a')).focus(),80)};
+const off=(el)=>{el.classList.remove('on');el.setAttribute('aria-hidden','true')};
+window.view={
+ show(info){$('log').textContent=`처음 연 경로: ${info.first.path} · 들어온 지 ${info.first.s}초`;if(cur&&cur!==$('case'))off(cur);on($('case'))},
+ hide(done){off(cur);cur=null;setTimeout(done,350)},
+ direct(el){window.room.direct(el,'프로젝트 바로 보기');},
+};
+const showIndex=window.view.show;
+window.view.show=(info,how)=>{if(how==='direct'){$('log').textContent=`처음 연 경로: ${info.first.path} · 들어온 지 ${info.first.s}초`;on($('index'))}else showIndex(info)};
+$('toCase').addEventListener('click',e=>{e.preventDefault();off($('index'));on($('case'))});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>window.room.close()));
+}
+</script>
+<script src="engine.js"></script>
+</body>
+</html>
