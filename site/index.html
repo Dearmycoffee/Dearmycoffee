@@ -25,6 +25,8 @@
 </header>
 
 <main class="stage" id="stage" aria-label="작업실">
+ <canvas class="dust" id="dust" aria-hidden="true"></canvas>
+ <p class="plate" id="plate" aria-hidden="true"><span class="plate-n" id="plateN">01</span><span class="plate-t" id="plateT">작업벽</span><span class="plate-e" id="plateE">Project</span></p>
  <div class="track" id="track"></div>
  <p class="loading" id="loading">작업실 불을 켜는 중…</p>
 </main>
@@ -35,7 +37,7 @@
  <button type="button" class="arrow" data-step="1" aria-label="오른쪽 벽">›</button>
 </nav>
 
-<div class="tip" id="tip" role="tooltip" hidden></div>
+<div class="tip" id="tip" role="tooltip" hidden><p class="tip-k" id="tipK"></p><p class="tip-t" id="tipT"></p><p class="tip-s" id="tipS"></p><p class="tip-a" id="tipA"></p></div>
 
 <section class="sheet" id="index" aria-hidden="true">
  <div class="sheet-panel list-panel" role="dialog" aria-modal="true" aria-labelledby="idxTitle">

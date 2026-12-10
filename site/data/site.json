@@ -152,144 +152,144 @@
  "photos": {
   "jazz": [
    {
-    "year": "",
-    "place": "",
-    "caption": "",
+    "year": "2024",
+    "place": "케냐",
+    "caption": "태양열 건조로 차 농가를 돕는 프로젝트. 3인 팀의 팀장으로 현지 팀과 함께했습니다.",
     "src": ""
    },
    {
     "year": "",
-    "place": "",
-    "caption": "",
+    "place": "케냐 · 차 산지",
+    "caption": "처음 찾아간 케냐. 차 산지를 둘러보며 다음 프로젝트의 물꼬를 텄습니다.",
     "src": ""
    },
    {
     "year": "",
-    "place": "",
-    "caption": "",
+    "place": "케냐 · 교육 봉사",
+    "caption": "현지 대학에서 교육 봉사를 하고, 처음으로 커피 농장을 찾아갔습니다.",
     "src": ""
    },
    {
     "year": "",
-    "place": "",
-    "caption": "",
+    "place": "싱가포르",
+    "caption": "국제 디자인 워크숍에 팀으로 참여했습니다.",
     "src": ""
    }
   ],
   "ux": [
    {
-    "year": "",
-    "place": "",
-    "caption": "",
+    "year": "2024",
+    "place": "케냐",
+    "caption": "태양열 건조로 차 농가를 돕는 프로젝트. 3인 팀의 팀장으로 현지 팀과 함께했습니다.",
     "src": ""
    },
    {
     "year": "",
-    "place": "",
-    "caption": "",
+    "place": "케냐 · 차 산지",
+    "caption": "처음 찾아간 케냐. 차 산지를 둘러보며 다음 프로젝트의 물꼬를 텄습니다.",
     "src": ""
    },
    {
     "year": "",
-    "place": "",
-    "caption": "",
+    "place": "케냐 · 교육 봉사",
+    "caption": "현지 대학에서 교육 봉사를 하고, 처음으로 커피 농장을 찾아갔습니다.",
     "src": ""
    },
    {
     "year": "",
-    "place": "",
-    "caption": "",
+    "place": "싱가포르",
+    "caption": "국제 디자인 워크숍에 팀으로 참여했습니다.",
     "src": ""
    }
   ]
  },
  "certs": [
   {
-   "name": "",
+   "name": "SCA Barista Skills",
    "year": "",
-   "note": ""
+   "note": "추출과 바 운영의 기본기를 국제 기준으로 확인했습니다."
   },
   {
-   "name": "",
+   "name": "ICA 국제 바리스타 스킬",
    "year": "",
-   "note": ""
+   "note": "국제 바리스타 실기 자격."
   },
   {
-   "name": "",
+   "name": "커피 마스터",
    "year": "",
-   "note": ""
+   "note": "리저브 매장 근무 중 단기간에 취득한 커피 지식 과정."
   }
  ],
  "skills": [
   {
    "name": "로스팅",
-   "text": ""
+   "text": "1.6 kg 드럼 로스터로 1년간 배운 뒤, 4년째 직접 로스팅하며 프로파일을 기록하고 있습니다."
   },
   {
    "name": "센서리",
-   "text": ""
+   "text": "매주 비즈니스 커핑에 참여하고, 생두 수입사 서포터즈 2곳에서 활동했습니다. 7년째 커피를 하며 추출보다 로스팅·센서리·QC를 특화점으로 삼았습니다."
   },
   {
    "name": "기록",
-   "text": ""
+   "text": "커핑 노트와 커피 칼럼을 쓰고, 이 아카이브처럼 경험을 위키로 쌓아 둡니다."
   }
  ],
  "tools": {
   "jazz": [
    {
-    "name": "",
-    "level": ""
+    "name": "Rhino",
+    "level": "형태 탐색과 기준 모델"
    },
    {
-    "name": "",
-    "level": ""
+    "name": "Creo",
+    "level": "ROASTOA 몸체 모델링"
    },
    {
-    "name": "",
-    "level": ""
+    "name": "Blender",
+    "level": "렌더와 장면 연출 (이 방도 Blender)"
    },
    {
-    "name": "",
-    "level": ""
+    "name": "Figma",
+    "level": "화면 설계와 발표 덱"
    },
    {
-    "name": "",
-    "level": ""
+    "name": "3D 프린트 목업",
+    "level": "목업 사양 정리와 업체 견적"
    },
    {
-    "name": "",
-    "level": ""
+    "name": "AI 협업",
+    "level": "Claude · ChatGPT로 작업 위키와 분업 운영"
    }
   ],
   "ux": [
    {
-    "name": "",
-    "level": ""
+    "name": "Rhino",
+    "level": "형태 탐색과 기준 모델"
    },
    {
-    "name": "",
-    "level": ""
+    "name": "Creo",
+    "level": "ROASTOA 몸체 모델링"
    },
    {
-    "name": "",
-    "level": ""
+    "name": "Blender",
+    "level": "렌더와 장면 연출 (이 방도 Blender)"
    },
    {
-    "name": "",
-    "level": ""
+    "name": "Figma",
+    "level": "화면 설계와 발표 덱"
    },
    {
-    "name": "",
-    "level": ""
+    "name": "3D 프린트 목업",
+    "level": "목업 사양 정리와 업체 견적"
    },
    {
-    "name": "",
-    "level": ""
+    "name": "AI 협업",
+    "level": "Claude · ChatGPT로 작업 위키와 분업 운영"
    }
   ]
  },
  "intro": {
-  "title": "",
-  "text": ""
+  "title": "커피와 디자인 사이",
+  "text": "2019년, 딸기 맛이 나는 예가체프 한 잔에 스페셜티에 빠졌습니다. 그 뒤로 로스팅과 센서리를 붙잡고, 커피를 위한 디자인을 공부했습니다. 산지 사람들이 존중받는 커피를 위해, 로스팅·센서리·디자인을 잇는 사람이 되고 싶습니다."
  }
 }

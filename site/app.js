@@ -22,7 +22,6 @@ function build(){
  $('#dots').innerHTML=walls.map((w,i)=>`<button type="button" data-go="${i}">${esc(w.name)}</button>`).join('');
  track.addEventListener('pointerover',e=>{const h=e.target.closest('.hit');if(h)hot(h,true,e)});
  track.addEventListener('pointerout',e=>{const h=e.target.closest('.hit');if(h)hot(h,false)});
- track.addEventListener('pointermove',e=>{if(!tip.hidden)placeTip(e.clientX,e.clientY)});
  track.addEventListener('focusin',e=>{const h=e.target.closest('.hit');if(h)hot(h,true)});
  track.addEventListener('focusout',e=>{const h=e.target.closest('.hit');if(h)hot(h,false)});
  track.addEventListener('click',e=>{const h=e.target.closest('.hit');if(h){e.preventDefault();act(h)}});
@@ -43,23 +42,26 @@ function layerSet(m,wall){
  return `<div class="set" data-mode="${m}"><img src="assets/room/${m}/${view}_base.webp" alt="" width="${W}" height="${H}" style="left:0;top:0;width:${W}px;height:${H}px">${keys.map(img).join('')}
   <svg viewBox="0 0 ${W} ${H}" aria-label="${esc(walls.find(w=>w.id===wall).name)} 물건">${hits}</svg></div>`;
 }
-function hot(h,on,e){
+function hot(h,on){
  const set=h.closest('.set'),img=set.querySelector(`img.layer[data-key="${h.dataset.key}"]`);
  img&&img.classList.toggle('is-hot',on);
-  const info=itemInfo(h.dataset.mode,h.dataset.wall,h.dataset.key);
- if(on){tip.textContent=tipText(h.dataset.mode,h.dataset.wall,h.dataset.key,info);tip.hidden=false;
-  if(e&&e.clientX!=null)placeTip(e.clientX,e.clientY);else{const r=h.getBoundingClientRect();placeTip(r.left+r.width/2,r.top+8)}}
- else tip.hidden=true;
+ if(!on){tip.classList.remove('is-on');return}
+ const d=tipData(h.dataset.mode,h.dataset.wall,h.dataset.key,itemInfo(h.dataset.mode,h.dataset.wall,h.dataset.key));
+ $('#tipK').textContent=d.k;$('#tipT').textContent=d.t;$('#tipS').textContent=d.s||'';$('#tipA').textContent=d.a||'';
+ const r=(img||h).getBoundingClientRect();
+ tip.hidden=false;tip.style.left=Math.max(140,Math.min(innerWidth-140,r.left+r.width/2))+'px';tip.style.top=Math.max(150,r.top)+'px';
+ requestAnimationFrame(()=>tip.classList.add('is-on'));
 }
-function tipText(m,wall,key,info){
- if(info.card==='tool'){const t=(S.tools[m]||[])[info.index]||{};return t.name||`${info.label} · 이름 입력 전`}
- if(info.card==='cert'){const c=S.certs[info.index]||{};return c.name||`${info.label} · 이름 입력 전`}
- if(info.photo!=null){const p=(S.photos[m]||[])[info.photo]||{};return [p.year,p.place].filter(Boolean).join(' · ')||`${info.label} · 연도·장소 입력 전`}
- if(info.action==='mode')return mode==='jazz'?'불 끄기 → UX':'불 켜기 → 커피';
- return info.label;
+function tipData(m,wall,key,info){
+ if(info.case){const c=Note.list().find(x=>x.id===info.case)||{};return{k:`사례 ${c.no||''}`,t:c.title||info.label,s:c.category,a:'눌러서 노트 펼치기'}}
+ if(info.photo!=null){const p=(S.photos[m]||[])[info.photo]||{};return{k:'사진벽',t:p.place||info.label,s:p.year||'',a:'눌러서 보기'}}
+ if(info.card==='cert'){const c=S.certs[info.index]||{};return{k:'자격',t:c.name||info.label,s:c.year,a:'눌러서 보기'}}
+ if(info.card==='tool'){const t=(S.tools[m]||[])[info.index]||{};return{k:'쓰는 툴',t:t.name||info.label,s:t.level}}
+ if(info.card==='skill'){const s=S.skills[info.index]||{};return{k:'역량',t:s.name||info.label,a:'눌러서 보기'}}
+ if(info.card==='intro')return{k:'문에 붙은 메모',t:S.intro.title||'소개',a:'눌러서 읽기'}
+ if(info.action==='mode')return{k:'전등 스위치',t:mode==='jazz'?'불 끄기':'불 켜기',s:mode==='jazz'?'UX 작업으로':'커피 작업으로'}
+ return{k:'',t:info.label}
 }
-function placeTip(x,y){tip.style.left=Math.max(60,Math.min(innerWidth-60,x))+'px';tip.style.top=Math.max(70,y-14)+'px'}
-
 /* 크기: 데스크톱은 벽 한 면이 다 보이게, 세로 모바일은 높이에 맞추고 가로로 둘러본다 */
 let sc=1;
 function layout(){
@@ -80,20 +82,41 @@ function go(i,quiet){
  $$('.wall').forEach((w,j)=>{const on=j===at;w.classList.toggle('is-at',on);w.inert=!on;w.setAttribute('aria-hidden',!on)});
  $$('#dots button').forEach((b,j)=>b.setAttribute('aria-current',j===at));
  $('#wallName').textContent=walls[at].name;
- refreshTabs();tip.hidden=true;
+ refreshTabs();tip.classList.remove('is-on');plate();
  if(!quiet&&location.hash.slice(1)!==walls[at].id)history.replaceState(null,'','#'+walls[at].id);
 }
+const EN={work:'Project',photo:'Abroad',tool:'Tools',entry:'Hello'};
+function plate(){const p=$('#plate');p.classList.add('is-swap');setTimeout(()=>{$('#plateN').textContent=String(at+1).padStart(2,'0');$('#plateT').textContent=walls[at].name;$('#plateE').textContent=EN[walls[at].id]||'';p.classList.remove('is-swap')},reduce?0:220)}
 function refreshTabs(){$$('.hit').forEach(h=>{h.setAttribute('tabindex',h.dataset.mode===mode&&h.dataset.wall===walls[at]?.id?'0':'-1')})}
 function fromHash(){const i=walls.findIndex(w=>w.id===location.hash.slice(1));go(i<0?0:i,true)}
 addEventListener('hashchange',fromHash);
 
 function setMode(m,first){
  mode=m;body.dataset.mode=m;Sound.mode(m);
- $$('.set').forEach(s=>s.classList.toggle('is-on',s.dataset.mode===m));
+ const cur=$$('.wall.is-at .set').find(s=>s.dataset.mode===m);
+ if(!first&&!reduce&&cur&&!cur.classList.contains('is-on')){
+  cur.classList.add('is-entering');void cur.offsetWidth;cur.classList.add('go');
+  setTimeout(()=>{$$('.set').forEach(s=>s.classList.toggle('is-on',s.dataset.mode===m));cur.classList.remove('is-entering','go')},980);
+ }else $$('.set').forEach(s=>s.classList.toggle('is-on',s.dataset.mode===m));
  $('#modeName').textContent=MODES[m].name;$('#lampText').textContent=MODES[m].lamp;
  $('#lampBtn').setAttribute('aria-pressed',m==='jazz');
  refreshTabs();
 }
+
+/* 빛 속 먼지: 펜던트 아래 원뿔 안에서만 천천히 떠다닌다 (모션 줄이기면 끔) */
+(()=>{
+ const cv=$('#dust');if(!cv||reduce)return;const ctx=cv.getContext('2d');let w=0,h=0,ps=[];
+ const size=()=>{const r=cv.getBoundingClientRect();w=cv.width=r.width*devicePixelRatio;h=cv.height=r.height*devicePixelRatio;
+  ps=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:.6+Math.random()*1.6,vx:(Math.random()-.5)*.00012,vy:-.00004-Math.random()*.00012,p:Math.random()*6.28}))};
+ size();addEventListener('resize',size);
+ (function tick(t){ctx.clearRect(0,0,w,h);
+  const jazz=mode==='jazz',col=jazz?'255,236,200':'90,120,255';
+  for(const d of ps){d.x+=d.vx+Math.sin(t/4000+d.p)*.00006;d.y+=d.vy;if(d.y<0){d.y=1;d.x=Math.random()}if(d.x<0)d.x=1;if(d.x>1)d.x=0;
+   const beam=1-Math.min(1,Math.abs(d.x-.5)/(.12+d.y*.38));if(beam<=0)continue;
+   ctx.globalAlpha=beam*(jazz?.55:.35)*(.5+.5*Math.sin(t/900+d.p*3));ctx.fillStyle=`rgb(${col})`;
+   ctx.beginPath();ctx.arc(d.x*w,d.y*h,d.r*devicePixelRatio,0,6.283);ctx.fill()}
+  requestAnimationFrame(tick)})(0);
+})();
 
 /* 소리: 기본은 꺼짐. 켜면 지금 모드의 음악, 모드를 바꾸면 2초 동안 바꿔 넘긴다 */
 const Sound=(()=>{
@@ -113,7 +136,7 @@ const Sound=(()=>{
 /* 물건을 누르면 */
 function act(h){
  const m=h.dataset.mode,wall=h.dataset.wall,key=h.dataset.key,info=itemInfo(m,wall,key);
- lastFocus=h;tip.hidden=true;
+ lastFocus=h;tip.classList.remove('is-on');
  if(info.action==='mode'){setMode(mode==='jazz'?'ux':'jazz');h.closest('.wall').querySelector(`.set.is-on .hit[data-key="${key}"]`)?.focus({preventScroll:true});return}
  if(info.case)return openCase(info.case,'room',h);
  openCard(m,info);
